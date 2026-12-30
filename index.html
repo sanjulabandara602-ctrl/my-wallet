@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Wallet</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0c0c0e;
+      --surface-2: #16161a;
+      --surface-3: #222228;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text: #ffffff;
+      --muted: #9a9aa4;
+      --accent: #ffffff;
+      --accent-ink: #000000;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --nav-bg: rgba(12, 12, 14, 0.88);
+      --ease: cubic-bezier(0.2, 0.92, 0.25, 1);
+      --spring: cubic-bezier(0.18, 1.12, 0.32, 1);
+    }
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --surface: #f4f4f6;
+      --surface-2: #e8e8ec;
+      --surface-3: #dcdce2;
+      --border: rgba(0, 0, 0, 0.12);
+      --border-strong: rgba(0, 0, 0, 0.26);
+      --text: #09090b;
+      --muted: #52525b;
+      --accent: #09090b;
+      --accent-ink: #ffffff;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --nav-bg: rgba(255, 255, 255, 0.9);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      overflow-x: clip;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    .sheet::-webkit-scrollbar,
+    .app::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    .hidden { display: none !important; }
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: calc(6px + env(safe-area-inset-top)) 16px calc(152px + env(safe-area-inset-bottom));
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: -2px;
+      margin-bottom: 12px;
+    }
+    .title {
+      font-size: 30px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.03em;
+      text-transform: lowercase;
+    }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .pill-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      background: var(--surface);
+    }
+    .pill {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 180ms var(--ease), background 180ms var(--ease), color 180ms var(--ease);
+    }
+    .pill.active { background: var(--accent); color: var(--accent-ink); }
+    .pill.outline { border-color: var(--border); color: var(--text); background: var(--surface-2); }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 160ms var(--ease), background 160ms var(--ease);
+    }
+    .icon-btn:active, .btn:active, .card:active, .sid-card:active, .tile:active { transform: scale(0.975); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: transform 200ms var(--ease);
+    }
+    .sid-card {
+      aspect-ratio: 1.586 / 1;
+      border-radius: 26px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(145deg, var(--surface-2), var(--surface));
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .sid-card img.bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+    }
+    .sid-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.72) 100%);
+      pointer-events: none;
+    }
+    [data-theme="light"] .sid-overlay {
+      background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.78) 100%);
+    }
+    .sid-content { position: relative; z-index: 1; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .label-up { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .big-num { font-size: 30px; font-weight: 700; margin: 4px 0 0; letter-spacing: -0.02em; }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 320ms var(--ease); }
+    .bar-fill.over { background: #71717a; }
+    .budget-over-text { color: #a1a1aa; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 180ms var(--ease);
+    }
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      color: var(--text);
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 160ms var(--ease);
+    }
+    .btn.secondary { background: var(--surface-2); color: var(--text); }
+    .btn.danger { background: var(--danger); color: #ffffff; border-color: transparent; }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--border-strong); }
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 1000;
+      padding: 12px;
+    }
+    .sheet-backdrop.top { z-index: 1200; }
+    .sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 28px;
+      padding: 12px 20px 20px;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      transition: transform 320ms var(--ease), opacity 220ms var(--ease);
+      animation: sheetUp 340ms var(--spring);
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 14px;
+      touch-action: none;
+      cursor: grab;
+    }
+    .tab-pane {
+      will-change: transform, opacity;
+      animation: tabIn 260ms var(--ease);
+    }
+    @keyframes tabIn {
+      from { transform: translate3d(0, 10px, 0); opacity: 0.01; }
+      to { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+    @keyframes sheetUp {
+      from { transform: translate3d(0, 100%, 0); opacity: 0.7; }
+      to { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: auto;
+      max-width: calc(100% - 96px);
+      background: rgba(44, 44, 48, 0.94);
+      backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 5px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58);
+      z-index: 900;
+    }
+    [data-theme="light"] .bottom-nav {
+      background: rgba(244, 244, 246, 0.94);
+      border-color: rgba(0, 0, 0, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 44px;
+      min-width: 54px;
+      transition: background 180ms var(--ease), color 180ms var(--ease), transform 160ms var(--ease);
+    }
+    .nav-btn .svg-sm { width: 17px; height: 17px; stroke-width: 1.85; }
+    .nav-btn.active { background: var(--accent); color: var(--accent-ink); }
+    .danger-text { color: var(--danger); }
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .icon-choice {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 4px;
+      font-size: 10px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .icon-choice.selected {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--accent); color: var(--accent-ink); }
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 16px;
+    }
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      margin: 4px 0;
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: transparent;
+      transition: background 140ms var(--ease), transform 140ms var(--ease);
+    }
+    .pin-dot.filled {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.08);
+    }
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 74px);
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .pin-key {
+      width: 74px;
+      height: 74px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 24px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 120ms var(--ease), background 140ms var(--ease);
+    }
+    .pin-key:active {
+      transform: scale(0.94);
+      background: var(--surface-2);
+    }
+    .pin-key.ghost {
+      border-color: transparent;
+      background: transparent;
+      font-size: 14px;
+      color: var(--muted);
+    }
+        .pill-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    .detail-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .detail-row:last-child { border-bottom: 0; }
+    .sheet-backdrop.fullscreen {
+      padding: 0;
+      align-items: stretch;
+    }
+    .sheet-backdrop.fullscreen .sheet {
+      width: 100%;
+      max-width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+      border: 0;
+      padding: calc(16px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+    }
+    .sheet-backdrop.fullscreen .sheet-handle { display: none; }
+    .debit-text { color: #9a9aa4; }
+    .last4-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .account-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      touch-action: pan-y;
+      user-select: none;
+      transition: transform 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), opacity 180ms var(--ease);
+    }
+    .account-card.dragging {
+      position: relative;
+      z-index: 40;
+      border-color: var(--accent);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0.96;
+      touch-action: none;
+    }
+    .account-card.drag-target {
+      border-style: dashed;
+      border-color: var(--border-strong);
+    }
+    .menu-wrap { position: relative; }
+    .overflow-menu {
+      position: absolute;
+      top: 46px;
+      right: 0;
+      min-width: 152px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      z-index: 20;
+    }
+    .overflow-item {
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 11px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .overflow-item:hover { background: var(--surface-3); }
+    .fab-btn {
+      position: fixed;
+      right: 20px;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      z-index: 30;
+    }
+    .svg-icon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .svg-sm { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+</head>
+<body>
+  <!-- PIN Lock -->
+  <div id="lock-screen" class="lock-screen hidden">
+    <div class="label-up">Samsung Wallet Lock</div>
+    <h2 style="margin:0;">Enter 4-Digit PIN</h2>
+    <div id="pin-dots" class="pin-dots" aria-hidden="true">
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+    </div>
+    <div id="pin-error" class="danger-text" style="font-size:13px;min-height:18px;"></div>
+    <div class="pin-pad" role="group" aria-label="PIN keypad">
+      <button type="button" class="pin-key" onclick="pressPinKey('1')">1</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('2')">2</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('3')">3</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('4')">4</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('5')">5</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('6')">6</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('7')">7</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('8')">8</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('9')">9</button>
+      <button type="button" class="pin-key ghost" onclick="clearPinEntry()">Clear</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('0')">0</button>
+      <button type="button" class="pin-key ghost" onclick="backspacePinEntry()" aria-label="Backspace">⌫</button>
+    </div>
+  </div>
+
+  <main class="app">
+    <header class="topbar">
+      <h1 class="title">wallet</h1>
+      <div class="row">
+        <button id="hdr-add-btn" class="icon-btn hidden" title="Add Account" onclick="openAccountForm()">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="icon-btn" title="Transactions" onclick="openTxSheet()">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M8 19V5M4 9l4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg>
+        </button>
+        <button class="icon-btn" title="My Account" onclick="openSheet('sid-sheet')">
+          <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- HOME TAB -->
+    <section id="tab-home">
+      <div class="sid-card" onclick="openSidDetailsSheet()">
+        <img id="sid-bg-img" class="bg-photo hidden" alt="" />
+        <div class="sid-overlay"></div>
+        <div class="sid-content row" style="justify-content:space-between;">
+          <span class="label-up" style="color:var(--text);">SAMSUNG ID</span>
+          <button type="button" class="pill-btn" onclick="event.stopPropagation(); openSheet('sid-sheet');">Edit</button>
+        </div>
+        <div class="sid-content">
+          <div id="sid-name" style="font-size:22px;font-weight:700;">Sanjula Dissanayake</div>
+          <div class="muted" style="margin-top:4px;">Tap card for details</div>
+        </div>
+        <div class="sid-content row" style="justify-content:space-between;">
+          <span class="muted">WALLET PASS</span>
+          <span class="label-up" style="color:var(--text);">ONE UI PASS</span>
+        </div>
+      </div>
+
+      <div class="card" onclick="openSheet('sub-sheet')" style="cursor:pointer;">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <span class="label-up">SUBSCRIPTIONS</span>
+          <span class="muted">All ›</span>
+        </div>
+        <div id="home-sub-preview" class="row" style="justify-content:space-between;"></div>
+      </div>
+
+      <div class="card">
+        <div class="muted">Hey Sanjula</div>
+        <div id="spent-today" class="big-num">Rs. 0.00</div>
+        <div class="muted">Spent today</div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <div>
+            <div class="label-up">MY ACCOUNTS</div>
+          </div>
+          <button class="pill active" onclick="switchTab('accounts')">View all</button>
+        </div>
+        <div id="home-accounts"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <span class="label-up">BUDGETS</span>
+          <button class="pill outline" onclick="openBudgetSheet()">Edit limit</button>
+        </div>
+        <div id="budget-headline" style="font-size:20px;font-weight:700;margin-top:8px;"></div>
+        <div class="bar-track"><div id="budget-bar" class="bar-fill" style="width:0%;"></div></div>
+        <div id="budget-sub" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="label-up">TOP SPENDERS</div>
+        <div style="font-size:18px;font-weight:700;margin:4px 0 12px;">Where your money went</div>
+        <div id="home-top-spenders" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- ACCOUNTS TAB -->
+    <section id="tab-accounts" class="tab-pane hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0;font-size:24px;">My Accounts</h2>
+        </div>
+        <div class="row">
+          <button id="acc-sort-btn" class="pill outline" title="Custom sort accounts" onclick="openAccountSortSheet()">Sort</button>
+          <button id="acc-hide-btn" class="icon-btn" title="Hide or show balances" onclick="toggleBalancesHidden()">
+            <svg id="acc-eye-icon" class="svg-icon" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="accounts-list"></div>
+    </section>
+
+    <!-- INSIGHTS TAB -->
+    <section id="tab-insights" class="tab-pane hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:24px;">Insights</h2>
+        <span class="pill outline">December 2026</span>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;align-items:center;">
+        <svg id="donut-chart" width="210" height="210" viewBox="0 0 210 210"></svg>
+        <div id="donut-legend" class="row" style="flex-wrap:wrap;justify-content:center;margin-top:10px;"></div>
+      </div>
+      <div class="card">
+        <div class="label-up" style="margin-bottom:8px;">CATEGORY BREAKDOWN</div>
+        <div id="insights-breakdown"></div>
+      </div>
+    </section>
+
+    <!-- TRANSACTIONS TAB -->
+    <section id="tab-transactions" class="tab-pane hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:24px;">Transactions</h2>
+        <button class="pill active" onclick="openTxSheet()">+ New</button>
+      </div>
+      <input id="tx-search" placeholder="Search category or account..." oninput="render()" />
+      <div id="tx-list"></div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="tab-pane hidden">
+      <h2 style="margin:0 0 12px;font-size:24px;">Settings</h2>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <div>
+            <div style="font-weight:700;">Appearance</div>
+            <div id="theme-label" class="muted">True Black Dark Mode</div>
+          </div>
+          <button class="pill active" onclick="toggleTheme()">Switch</button>
+        </div>
+        <div class="label-up" style="margin-bottom:6px;">OFFLINE EXCHANGE RATES</div>
+        <label class="muted">1 USD = ? LKR</label>
+        <input id="rate-usd" type="number" step="0.01" />
+        <div class="row">
+          <button class="btn secondary" onclick="resetRates()">Reset</button>
+          <button class="btn" onclick="saveRates()">Save Rates</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:6px;">App Lock PIN</div>
+        <input id="settings-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN (blank to disable)" />
+        <button class="btn secondary" onclick="savePin()">Save PIN</button>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:8px;">Backup & Restore</div>
+        <button class="btn secondary" style="margin-bottom:8px;" onclick="exportJSON()">Export JSON Backup</button>
+        <button class="btn secondary" style="margin-bottom:10px;" onclick="exportCSV()">Export Transactions CSV</button>
+        <label class="muted">Restore from JSON or CSV</label>
+        <input type="file" accept=".json,.csv,application/json,text/csv" onchange="importBackupFile(event)" />
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" style="grid-template-columns: repeat(4, 1fr);">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <svg class="svg-sm" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" data-tab="accounts" onclick="switchTab('accounts')">
+      <svg class="svg-sm" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+      <span>Accounts</span>
+    </button>
+    <button class="nav-btn" data-tab="insights" onclick="switchTab('insights')">
+      <svg class="svg-sm" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3a9 9 0 0 1 6 6h-6z"/></svg>
+      <span>Insights</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <svg class="svg-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- Samsung ID Details Sheet -->
+  <div id="sid-detail-sheet" class="sheet-backdrop fullscreen hidden" onclick="backdropClose(event,'sid-detail-sheet')">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <div class="row">
+          <button class="icon-btn" title="Back" onclick="closeSheet('sid-detail-sheet')">←</button>
+          <h3 style="margin:0;">Samsung ID Details</h3>
+        </div>
+        <div class="row">
+          <button class="pill outline" onclick="closeSheet('sid-detail-sheet'); openSheet('sid-sheet');">Edit</button>
+          <button class="icon-btn" onclick="closeSheet('sid-detail-sheet')">✕</button>
+        </div>
+      </div>
+      <div id="sid-detail-body" class="detail-box"></div>
+    </div>
+  </div>
+
+  <!-- Samsung ID Sheet -->
+  <div id="sid-sheet" class="sheet-backdrop hidden" onclick="backdropClose(event,'sid-sheet')">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <div class="row">
+          <button class="icon-btn" title="Back" onclick="closeSheet('sid-sheet')">←</button>
+          <h3 style="margin:0;">Samsung ID</h3>
+        </div>
+        <button class="icon-btn" onclick="closeSheet('sid-sheet')">✕</button>
+      </div>
+      <input id="sid-name-input" placeholder="Full name" />
+      <input id="sid-email-input" type="email" placeholder="Email address" />
+      <input id="sid-device-input" placeholder="Device name (e.g. Galaxy S22+)" />
+      <input id="sid-phone-input" type="tel" placeholder="Phone number" />
+      <input id="sid-id-input" placeholder="ID number / badge" />
+      <input id="sid-note-input" placeholder="Note / location" />
+      <div class="label-up" style="margin:4px 0 6px;">ADDITIONAL DETAILS</div>
+      <div id="sid-extra-editor" style="margin-bottom:8px;"></div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <input id="sid-extra-label" placeholder="Label (e.g. NIC, Blood Group)" style="margin-bottom:0;" />
+        <input id="sid-extra-value" placeholder="Value" style="margin-bottom:0;" />
+      </div>
+      <button type="button" class="btn secondary" style="margin-bottom:10px;" onclick="addSidExtraField()">+ Add Detail</button>
+      <label class="btn secondary" for="sid-photo-input" style="display:block;text-align:center;margin-bottom:8px;">Upload Custom Card Photo</label>
+      <input id="sid-photo-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, b64 => { tempSidPhoto = b64; clearSidPhoto = false; })" />
+      <button id="sid-remove-photo-btn" type="button" class="btn danger hidden" style="margin-bottom:10px;" onclick="removeSidPhoto()">Remove Custom Card Photo</button>
+      <button class="btn" onclick="saveSamsungId()">Save Samsung ID</button>
+    </div>
+  </div>
+
+  <!-- Subscriptions Sheet -->
+  <div id="sub-sheet" class="sheet-backdrop hidden" onclick="backdropClose(event,'sub-sheet')">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <div class="row">
+          <button class="icon-btn" title="Back" onclick="closeSheet('sub-sheet')">←</button>
+          <h3 style="margin:0;">Subscriptions</h3>
+        </div>
+        <button class="icon-btn" onclick="closeSheet('sub-sheet')">✕</button>
+      </div>
+      <div id="sub-list" style="margin-bottom:14px;"></div>
+      <div class="label-up" style="margin-bottom:6px;">ADD SUBSCRIPTION</div>
+      <input id="sub-name" list="sub-presets" placeholder="Service (Spotify, YouTube, YT Music, Gemini, ChatGPT, Dialog TV, Airtel)" />
+      <datalist id="sub-presets">
+        <option value="Spotify Music"></option>
+        <option value="YouTube"></option>
+        <option value="YT Music"></option>
+        <option value="Gemini"></option>
+        <option value="ChatGPT"></option>
+        <option value="Dialog TV"></option>
+        <option value="Airtel"></option>
+      </datalist>
+      <div class="grid-2">
+        <input id="sub-amount" type="number" step="0.01" placeholder="Amount" />
+        <select id="sub-currency">
+          <option value="LKR">LKR</option>
+          <option value="USD">USD</option>
+        </select>
+      </div>
+      <input id="sub-days" type="number" placeholder="Due in days" value="19" />
+      <label class="btn secondary" for="sub-photo-input" style="display:block;text-align:center;margin-bottom:10px;">Upload Custom Logo Photo</label>
+      <input id="sub-photo-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, b64 => { tempSubPhoto = b64; })" />
+      <button class="btn" onclick="addSubscription()">Save Subscription</button>
+    </div>
+  </div>
+
+  <!-- Budget Sheet -->
+  <div id="budget-sheet" class="sheet-backdrop hidden" onclick="backdropClose(event,'budget-sheet')">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <div class="row">
+          <button class="icon-btn" title="Back" onclick="closeSheet('budget-sheet')">←</button>
+          <h3 style="margin:0;">Monthly Budget (LKR)</h3>
+        </div>
+        <button class="icon-btn" onclick="closeSheet('budget-sheet')">✕</button>
+      </div>
+      <input id="budget-limit-input" type="number" step="100" placeholder="Monthly limit in LKR" />
+      <button class="btn" onclick="saveBudgetLimit()">Save Budget</button>
+    </div>
+  </div>
+
+  <!-- Custom Account Sort Sheet -->
+  <div id="acc-sort-sheet" class="sheet-backdrop top hidden" onclick="backdropClose(event,'acc-sort-sheet')">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <div class="row">
+          <button class="icon-btn" title="Back" onclick="closeSheet('acc-sort-sheet')">←</button>
+          <h3 style="margin:0;">Sort Accounts</h3>
+        </div>
+        <button class="icon-btn" onclick="closeSheet('acc-sort-sheet')">✕</button>
+      </div>
+      <div class="muted" style="margin-bottom:10px;">Move accounts up or down to set your custom order.</div>
+      <div id="acc-sort-list" style="margin-bottom:12px;"></div>
+      <button class="btn" onclick="closeSheet('acc-sort-sheet')">Done</button>
+    </div>
+  </div>
+
+  <!-- Account Form Sheet -->
+  <div id="acc-sheet" class="sheet-backdrop top hidden" onclick="backdropClose(event,'acc-sheet')">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <div class="row">
+          <button class="icon-btn" title="Back" onclick="closeSheet('acc-sheet')">←</button>
+          <h3 id="acc-form-title" style="margin:0;">Account</h3>
+        </div>
+        <button class="icon-btn" onclick="closeSheet('acc-sheet')">✕</button>
+      </div>
+      <input id="acc-name" placeholder="Account name (e.g. Commercial Bank)" />
+      <div class="grid-2">
+        <select id="acc-type">
+          <option value="Saving">Saving</option>
+          <option value="Money Market">Money Market</option>
+          <option value="Unit Trust">Unit Trust</option>
+          <option value="Treasuries">Treasuries</option>
+          <option value="Equities">Equities</option>
+          <option value="Gold">Gold</option>
+          <option value="Crypto">Crypto</option>
+          <option value="Cash">Cash</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="acc-currency">
+          <option value="LKR">LKR</option>
+          <option value="USD">USD</option>
+        </select>
+      </div>
+      <input id="acc-last4" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="Last 4 digits (optional, e.g. 4821)" />
+      <input id="acc-balance" type="number" step="0.01" placeholder="Balance" />
+      <label class="btn secondary" for="acc-photo-input" style="display:block;text-align:center;margin-bottom:8px;">Upload Custom Bank Logo</label>
+      <input id="acc-photo-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, b64 => { tempAccPhoto = b64; clearAccPhoto = false; })" />
+      <button id="acc-remove-photo-btn" type="button" class="btn danger hidden" style="margin-bottom:10px;" onclick="removeAccPhoto()">Remove Custom Bank Logo</button>
+      <button class="btn" onclick="saveAccount()">Save Account</button>
+    </div>
+  </div>
+
+  <!-- Account Details Sheet -->
+  <div id="acc-detail-sheet" class="sheet-backdrop fullscreen hidden" onclick="backdropClose(event,'acc-detail-sheet')">
+    <div class="sheet" id="acc-detail-body"></div>
+  </div>
+
+  <!-- Transaction Details Sheet -->
+  <div id="tx-detail-sheet" class="sheet-backdrop top hidden" onclick="backdropClose(event,'tx-detail-sheet')">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <div class="row">
+          <button class="icon-btn" title="Back" onclick="closeSheet('tx-detail-sheet')">←</button>
+          <h3 style="margin:0;">Transaction Details</h3>
+        </div>
+        <button class="icon-btn" onclick="closeSheet('tx-detail-sheet')">✕</button>
+      </div>
+      <div id="tx-detail-body" class="detail-box"></div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button id="tx-detail-edit-btn" class="btn secondary">Edit</button>
+        <button id="tx-detail-delete-btn" class="btn danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Transaction Sheet -->
+  <div id="tx-sheet" class="sheet-backdrop top hidden" onclick="backdropClose(event,'tx-sheet')">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <div class="row">
+          <button class="icon-btn" title="Back" onclick="closeSheet('tx-sheet')">←</button>
+          <h3 id="tx-form-title" style="margin:0;">New Transaction</h3>
+        </div>
+        <button class="icon-btn" onclick="closeSheet('tx-sheet')">✕</button>
+      </div>
+      <div class="seg-group">
+        <button class="seg-btn active" data-txtype="expense" onclick="setTxType('expense')">Expense</button>
+        <button class="seg-btn" data-txtype="income" onclick="setTxType('income')">Income</button>
+        <button class="seg-btn" data-txtype="transfer" onclick="setTxType('transfer')">Transfer</button>
+      </div>
+      <div class="grid-2">
+        <input id="tx-amount" type="number" step="0.01" placeholder="0.00" oninput="updateTxPreview()" />
+        <select id="tx-currency" onchange="updateTxPreview()">
+          <option value="LKR">LKR</option>
+          <option value="USD">USD</option>
+        </select>
+      </div>
+      <div id="tx-conv-preview" class="muted" style="margin-bottom:10px;"></div>
+      <label class="muted">From Account</label>
+      <select id="tx-account"></select>
+      <div id="tx-to-wrap" class="hidden">
+        <label class="muted">To Account</label>
+        <select id="tx-to-account"></select>
+      </div>
+      <div id="tx-source-wrap" class="hidden">
+        <label class="muted">Source of Fund</label>
+        <input id="tx-source" placeholder="Source of fund (e.g. Salary, Client, Dividend, Bonus)" />
+      </div>
+      <div class="label-up" style="margin-bottom:6px;">ICON</div>
+      <div id="tx-icon-grid" class="icon-grid" style="grid-template-columns: repeat(3, 1fr);"></div>
+      <input id="tx-category" placeholder="Enter transaction name (e.g. Fuel, Salary, Bills)" value="" />
+      <input id="tx-date" type="date" />
+      <button class="btn" onclick="saveTransaction()">Save Transaction</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'wallet_pwa_v4_state';
+    const DEFAULT_RATES = { USD: 300 };
+    const ICON_SET = {
+      up: { id: 'up', svg: '<path d="M12 19V5M6 11l6-6 6 6"/>' },
+      down: { id: 'down', svg: '<path d="M12 5v14M6 13l6 6 6-6"/>' },
+      transfer: { id: 'transfer', svg: '<path d="M7 7h10M7 7l3-3M7 7l3 3M17 17H7m10 0-3-3m3 3-3 3"/>' }
+    };
+    const EXPENSE_CATEGORIES = [ICON_SET.down, ICON_SET.transfer];
+    const INCOME_CATEGORIES = [ICON_SET.up, ICON_SET.transfer];
+    const CATEGORIES = [ICON_SET.up, ICON_SET.down, ICON_SET.transfer];
+
+    const PRESET_LOGOS = {
+      spotify: '<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 10.5c3.5-1 6.8-.8 9.5.7M8.2 13.3c2.8-.7 5.3-.5 7.5.7M8.9 15.9c2-.5 3.8-.3 5.4.5"/></svg>',
+      youtube: '<svg class="svg-icon" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="4"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>',
+      ytmusic: '<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m11 10 3 2-3 2z"/></svg>',
+      gemini: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3c0 5.5 3.5 9 9 9-5.5 0-9 3.5-9 9 0-5.5-3.5-9-9-9 5.5 0 9-3.5 9-9z"/></svg>',
+      chatgpt: '<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3.8 7.5l4.3 2.5M15.9 14l4.3 2.5M20.2 7.5l-4.3 2.5M8.1 14l-4.3 2.5"/></svg>',
+      dialog: '<svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M8 21h8"/></svg>',
+      airtel: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3c5 0 9 4 9 9 0 4.5-3 7.5-7 8.5M12 7c2.8 0 5 2.2 5 5"/></svg>'
+    };
+
+    let tempSidPhoto = '';
+    let clearSidPhoto = false;
+    let tempSidExtras = [];
+    let tempSubPhoto = '';
+    let tempAccPhoto = '';
+    let clearAccPhoto = false;
+    let editingAccountId = null;
+    let editingTxId = null;
+    let txType = 'expense';
+    let selectedIcon = 'down';
+    let filterType = 'All';
+    let filterBank = 'All';
+
+    const todayISO = () => {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    function defaultState() {
+      return {
+        theme: 'dark',
+        currency: 'LKR',
+        rates: { ...DEFAULT_RATES },
+        pin: '',
+        balancesHidden: false,
+        budgetLimitLKR: 1000,
+        samsungId: { name: 'Sanjula Dissanayake', email: '', device: 'Galaxy S22+', phone: '', id: 'ID ••••', note: 'Kurunegala · Wallet Pass', extras: [], photo: '' },
+        accounts: [
+          { id: 'a1', name: 'Commercial Bank', bank: 'COMBANK', type: 'Saving', currency: 'LKR', balance: 111370.73, photo: '' },
+          { id: 'a2', name: 'Bank of Ceylon', bank: 'BOC', type: 'Saving', currency: 'LKR', balance: 2000, photo: '' },
+          { id: 'a3', name: 'NDB Fixed Income Fund', bank: 'NDB', type: 'Unit Trust', currency: 'LKR', balance: 2520000, photo: '' },
+          { id: 'a4', name: 'Sampath Bank PLC', bank: 'SAMPATH', type: 'Saving', currency: 'LKR', balance: 0, photo: '' }
+        ],
+        subscriptions: [
+          { id: 's1', name: 'Spotify Music', amount: 749, currency: 'LKR', days: 19, photo: '' },
+          { id: 's2', name: 'YouTube', amount: 1500, currency: 'LKR', days: 12, photo: '' },
+          { id: 's3', name: 'YT Music', amount: 749, currency: 'LKR', days: 24, photo: '' },
+          { id: 's4', name: 'Gemini', amount: 20, currency: 'USD', days: 8, photo: '' },
+          { id: 's5', name: 'ChatGPT', amount: 20, currency: 'USD', days: 15, photo: '' },
+          { id: 's6', name: 'Dialog TV', amount: 1850, currency: 'LKR', days: 5, photo: '' },
+          { id: 's7', name: 'Airtel', amount: 950, currency: 'LKR', days: 10, photo: '' }
+        ],
+        transactions: [
+          { id: 't1', date: todayISO(), type: 'expense', accountId: 'a1', category: 'lottery', amount: 1100, currency: 'LKR' }
+        ]
+      };
+    }
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed ? { ...defaultState(), ...parsed, rates: { ...DEFAULT_RATES, ...(parsed.rates || {}) } } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function toLKR(amount, curr) {
+      if (curr === 'USD') return amount * state.rates.USD;
+      return amount;
+    }
+    function fromLKR(lkr, curr) {
+      if (curr === 'USD') return lkr / state.rates.USD;
+      return lkr;
+    }
+    function formatMoney(amount, curr = state.currency) {
+      const n = Number(amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (curr === 'USD') return '$' + n;
+      return 'LKR ' + n;
+    }
+    function formatAccountBalance(amount, curr = state.currency) {
+      if (state.balancesHidden) return '••••••';
+      return formatMoney(amount, curr);
+    }
+    function toggleBalancesHidden() {
+      state.balancesHidden = !state.balancesHidden;
+      saveState();
+      render();
+    }
+    function updateEyeIcon() {
+      const svg = document.getElementById('acc-eye-icon');
+      const btn = document.getElementById('acc-hide-btn');
+      if (!svg) return;
+      if (state.balancesHidden) {
+        svg.innerHTML = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a21.8 21.8 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+        if (btn) btn.title = 'Show balances';
+      } else {
+        svg.innerHTML = '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>';
+        if (btn) btn.title = 'Hide balances';
+      }
+    }
+
+    function getSubLogo(sub) {
+      if (sub.photo) return `<img src="${sub.photo}" alt="" />`;
+      const k = (sub.name || '').toLowerCase();
+      if (k.includes('spotify')) return PRESET_LOGOS.spotify;
+      if (k.includes('yt music') || k.includes('music')) return PRESET_LOGOS.ytmusic;
+      if (k.includes('youtube')) return PRESET_LOGOS.youtube;
+      if (k.includes('gemini')) return PRESET_LOGOS.gemini;
+      if (k.includes('chatgpt') || k.includes('gpt')) return PRESET_LOGOS.chatgpt;
+      if (k.includes('dialog')) return PRESET_LOGOS.dialog;
+      if (k.includes('airtel')) return PRESET_LOGOS.airtel;
+      return (sub.name || 'S').slice(0, 2).toUpperCase();
+    }
+
+    function getCategorySvg(cat, type) {
+      if (type === 'income') return `<svg class="svg-icon" viewBox="0 0 24 24">${ICON_SET.up.svg}</svg>`;
+      if (type === 'expense') return `<svg class="svg-icon" viewBox="0 0 24 24">${ICON_SET.down.svg}</svg>`;
+      if (type === 'transfer') return `<svg class="svg-icon" viewBox="0 0 24 24">${ICON_SET.transfer.svg}</svg>`;
+      const key = (cat || '').toLowerCase();
+      if (key === 'up' || key === 'income') return `<svg class="svg-icon" viewBox="0 0 24 24">${ICON_SET.up.svg}</svg>`;
+      if (key === 'transfer') return `<svg class="svg-icon" viewBox="0 0 24 24">${ICON_SET.transfer.svg}</svg>`;
+      return `<svg class="svg-icon" viewBox="0 0 24 24">${ICON_SET.down.svg}</svg>`;
+    }
+
+    function handlePhotoUpload(e, cb) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        cb(reader.result);
+        if (e.target.id === 'sid-photo-input') document.getElementById('sid-remove-photo-btn')?.classList.remove('hidden');
+        if (e.target.id === 'acc-photo-input') document.getElementById('acc-remove-photo-btn')?.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+    function removeSidPhoto() {
+      tempSidPhoto = '';
+      clearSidPhoto = true;
+      const inp = document.getElementById('sid-photo-input');
+      if (inp) inp.value = '';
+      document.getElementById('sid-remove-photo-btn')?.classList.add('hidden');
+    }
+    function removeAccPhoto() {
+      tempAccPhoto = '';
+      clearAccPhoto = true;
+      const inp = document.getElementById('acc-photo-input');
+      if (inp) inp.value = '';
+      document.getElementById('acc-remove-photo-btn')?.classList.add('hidden');
+    }
+
+    function openSheet(id) {
+      if (id === 'sid-sheet') {
+        tempSidPhoto = state.samsungId.photo || '';
+        clearSidPhoto = false;
+        document.getElementById('sid-remove-photo-btn').classList.toggle('hidden', !tempSidPhoto);
+        tempSidExtras = Array.isArray(state.samsungId.extras) ? state.samsungId.extras.map(x => ({ ...x })) : [];
+        document.getElementById('sid-name-input').value = state.samsungId.name || '';
+        document.getElementById('sid-email-input').value = state.samsungId.email || '';
+        document.getElementById('sid-device-input').value = state.samsungId.device || '';
+        document.getElementById('sid-phone-input').value = state.samsungId.phone || '';
+        document.getElementById('sid-id-input').value = state.samsungId.id || '';
+        document.getElementById('sid-note-input').value = state.samsungId.note || '';
+        renderSidExtraEditor();
+      }
+      if (id === 'sub-sheet') {
+        tempSubPhoto = '';
+        renderSubscriptionsList();
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeSheet(id) { document.getElementById(id).classList.add('hidden'); }
+    function backdropClose(e, id) { if (e.target.id === id) closeSheet(id); }
+
+    let currentTab = 'home';
+    function switchTab(tab, pushHist = true) {
+      currentTab = tab;
+      ['home', 'accounts', 'insights', 'settings'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.querySelector(`.nav-btn[data-tab="${t}"]`).classList.toggle('active', t === tab);
+      });
+      const addBtn = document.getElementById('hdr-add-btn');
+      if (addBtn) addBtn.classList.toggle('hidden', tab !== 'accounts');
+      if (pushHist) {
+        try { history.pushState({ walletTab: tab }, '', '#tab-' + tab); } catch {}
+      }
+      render();
+    }
+    window.addEventListener('popstate', (e) => {
+      const openBackdrop = [...document.querySelectorAll('.sheet-backdrop')].reverse().find(el => !el.classList.contains('hidden'));
+      if (openBackdrop) {
+        openBackdrop.classList.add('hidden');
+        return;
+      }
+      const targetTab = (e.state && e.state.walletTab) || 'home';
+      if (currentTab !== 'home') {
+        switchTab('home', false);
+      } else if (targetTab !== 'home') {
+        switchTab('home', false);
+      }
+    });
+    try { history.replaceState({ walletTab: 'home' }, '', '#tab-home'); } catch {}
+
+    function setDisplayCurrency(curr) {
+      state.currency = curr;
+      saveState();
+      render();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      render();
+    }
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('theme-label').textContent = state.theme === 'dark' ? 'True Black Dark Mode' : 'Light Mode';
+    }
+
+    function renderSidExtraEditor() {
+      const el = document.getElementById('sid-extra-editor');
+      if (!el) return;
+      el.innerHTML = tempSidExtras.map((item, idx) => `
+        <div class="list-item" style="padding:8px 0;">
+          <div>
+            <div style="font-weight:600;font-size:13px;">${item.label}</div>
+            <div class="muted">${item.value}</div>
+          </div>
+          <button type="button" class="pill outline danger-text" onclick="removeSidExtraField(${idx})">Remove</button>
+        </div>
+      `).join('');
+    }
+    function addSidExtraField() {
+      const labelEl = document.getElementById('sid-extra-label');
+      const valueEl = document.getElementById('sid-extra-value');
+      const label = labelEl.value.trim();
+      const value = valueEl.value.trim();
+      if (!label || !value) return;
+      tempSidExtras.push({ label, value });
+      labelEl.value = '';
+      valueEl.value = '';
+      renderSidExtraEditor();
+    }
+    function removeSidExtraField(idx) {
+      tempSidExtras.splice(idx, 1);
+      renderSidExtraEditor();
+    }
+    function saveSamsungId() {
+      const pendingLabel = document.getElementById('sid-extra-label').value.trim();
+      const pendingValue = document.getElementById('sid-extra-value').value.trim();
+      if (pendingLabel && pendingValue) {
+        tempSidExtras.push({ label: pendingLabel, value: pendingValue });
+        document.getElementById('sid-extra-label').value = '';
+        document.getElementById('sid-extra-value').value = '';
+      }
+      state.samsungId = {
+        name: document.getElementById('sid-name-input').value.trim() || 'Sanjula Dissanayake',
+        email: document.getElementById('sid-email-input').value.trim(),
+        device: document.getElementById('sid-device-input').value.trim(),
+        phone: document.getElementById('sid-phone-input').value.trim(),
+        id: document.getElementById('sid-id-input').value.trim() || 'ID ••••',
+        note: document.getElementById('sid-note-input').value.trim() || '',
+        extras: tempSidExtras.map(x => ({ ...x })),
+        photo: clearSidPhoto ? '' : (tempSidPhoto || state.samsungId.photo || '')
+      };
+      clearSidPhoto = false;
+      saveState();
+      closeSheet('sid-sheet');
+      render();
+    }
+
+    function openSidDetailsSheet() {
+      const s = state.samsungId || {};
+      const extras = Array.isArray(s.extras) ? s.extras : [];
+      const rows = [
+        ['Full Name', s.name || 'Sanjula Dissanayake'],
+        ['Email', s.email || '—'],
+        ['Device', s.device || '—'],
+        ['Phone', s.phone || '—'],
+        ['ID / Badge', s.id || '—'],
+        ['Note / Location', s.note || '—'],
+        ...extras.map(x => [x.label, x.value])
+      ];
+      document.getElementById('sid-detail-body').innerHTML = rows.map(([k, v]) => `
+        <div class="detail-row">
+          <span class="muted">${k}</span>
+          <strong style="text-align:right;">${v}</strong>
+        </div>
+      `).join('');
+      openSheet('sid-detail-sheet');
+    }
+
+    function addSubscription() {
+      const name = document.getElementById('sub-name').value.trim();
+      const amount = parseFloat(document.getElementById('sub-amount').value);
+      const currency = document.getElementById('sub-currency').value;
+      const days = parseInt(document.getElementById('sub-days').value || '30', 10);
+      if (!name || isNaN(amount)) return;
+      state.subscriptions.push({ id: 's' + Date.now(), name, amount, currency, days, photo: tempSubPhoto });
+      tempSubPhoto = '';
+      document.getElementById('sub-name').value = '';
+      document.getElementById('sub-amount').value = '';
+      saveState();
+      renderSubscriptionsList();
+      render();
+    }
+
+    function renderSubscriptionsList() {
+      const el = document.getElementById('sub-list');
+      el.innerHTML = state.subscriptions.map(s => `
+        <div class="list-item">
+          <div class="row">
+            <div class="avatar">${getSubLogo(s)}</div>
+            <div>
+              <div style="font-weight:600;">${s.name}</div>
+              <div class="muted">In ${s.days} days · ${s.currency}</div>
+            </div>
+          </div>
+          <div class="row">
+            <strong>${formatMoney(fromLKR(toLKR(s.amount, s.currency), state.currency))}</strong>
+            <button class="pill outline danger-text" onclick="deleteSub('${s.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('') || '<div class="muted">No subscriptions</div>';
+    }
+
+    function deleteSub(id) {
+      if (!confirm('Are you sure you want to delete this subscription?')) return;
+      state.subscriptions = state.subscriptions.filter(s => s.id !== id);
+      saveState();
+      renderSubscriptionsList();
+      render();
+    }
+
+    function openBudgetSheet() {
+      document.getElementById('budget-limit-input').value = state.budgetLimitLKR;
+      openSheet('budget-sheet');
+    }
+    function saveBudgetLimit() {
+      const v = parseFloat(document.getElementById('budget-limit-input').value);
+      if (v > 0) { state.budgetLimitLKR = v; saveState(); }
+      closeSheet('budget-sheet');
+      render();
+    }
+
+    function openAccountForm(acc = null) {
+      editingAccountId = acc ? acc.id : null;
+      tempAccPhoto = acc ? (acc.photo || '') : '';
+      clearAccPhoto = false;
+      document.getElementById('acc-remove-photo-btn').classList.toggle('hidden', !tempAccPhoto);
+      document.getElementById('acc-form-title').textContent = acc ? 'Edit Account' : 'Add Account';
+      document.getElementById('acc-name').value = acc ? acc.name : '';
+      document.getElementById('acc-type').value = acc ? acc.type : 'Saving';
+      document.getElementById('acc-currency').value = acc ? acc.currency : state.currency;
+      document.getElementById('acc-last4').value = acc ? (acc.last4 || '') : '';
+      document.getElementById('acc-balance').value = acc ? acc.balance : '';
+      openSheet('acc-sheet');
+    }
+
+    function saveAccount() {
+      const name = document.getElementById('acc-name').value.trim();
+      const type = document.getElementById('acc-type').value;
+      const currency = document.getElementById('acc-currency').value;
+      const last4 = (document.getElementById('acc-last4').value || '').replace(/\D/g, '').slice(-4);
+      const balance = parseFloat(document.getElementById('acc-balance').value || '0');
+      if (!name) return;
+      const bank = name.toUpperCase().includes('COMMERCIAL') ? 'COMBANK'
+        : name.toUpperCase().includes('CEYLON') || name.toUpperCase().includes('BOC') ? 'BOC'
+        : name.toUpperCase().includes('NDB') ? 'NDB'
+        : name.toUpperCase().includes('SAMPATH') ? 'SAMPATH' : 'OTHER';
+      const finalAccPhoto = clearAccPhoto ? '' : (tempAccPhoto || (editingAccountId ? (state.accounts.find(a => a.id === editingAccountId)?.photo || '') : ''));
+      if (editingAccountId) {
+        const idx = state.accounts.findIndex(a => a.id === editingAccountId);
+        if (idx > -1) state.accounts[idx] = { ...state.accounts[idx], name, bank, type, currency, last4, balance, photo: finalAccPhoto };
+      } else {
+        state.accounts.push({ id: 'a' + Date.now(), name, bank, type, currency, last4, balance, photo: finalAccPhoto });
+      }
+      clearAccPhoto = false;
+      saveState();
+      closeSheet('acc-sheet');
+      render();
+    }
+
+    function toggleAccMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('acc-overflow-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+    function closeAccMenu() {
+      const menu = document.getElementById('acc-overflow-menu');
+      if (menu) menu.classList.add('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.menu-wrap')) closeAccMenu();
+    });
+
+    function formatDateHeading(dateKey) {
+      if (!dateKey || dateKey === 'Unknown Date') return 'Unknown Date';
+      const today = todayISO();
+      if (dateKey === today) return 'TODAY';
+      const parts = dateKey.split('-');
+      if (parts.length === 3) {
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (!isNaN(dt.getTime())) {
+          return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+        }
+      }
+      return dateKey;
+    }
+
+    function renderGroupedTxHistory(txns, allowDelete = false) {
+      const sorted = [...txns].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      const grouped = {};
+      sorted.forEach(t => {
+        const d = t.date || 'Unknown Date';
+        if (!grouped[d]) grouped[d] = [];
+        grouped[d].push(t);
+      });
+      return Object.entries(grouped).map(([dateKey, items]) => {
+        const daySpentLKR = items.filter(t => t.type === 'expense').reduce((s, t) => s + toLKR(t.amount, t.currency), 0);
+        return `
+        <div class="card" style="margin-bottom:12px;">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+            <span class="label-up">${formatDateHeading(dateKey)}</span>
+            <span class="muted">${daySpentLKR > 0 ? '-' + formatMoney(fromLKR(daySpentLKR, state.currency)) + ' · ' : ''}${items.length}</span>
+          </div>
+          ${items.map(t => `
+            <div class="list-item" style="cursor:pointer;" onclick="openTransactionDetails('${t.id}')">
+              <div class="row">
+                <div class="avatar">${getCategorySvg(t.category, t.type)}</div>
+                <div><div style="font-weight:600;">${t.category}</div><div class="muted">${t.type}${t.sourceOfFund ? ' · ' + t.sourceOfFund : ''}</div></div>
+              </div>
+              <div class="row">
+                <strong class="${t.type==='expense'?'debit-text':''}">${t.type==='expense'?'-':'+'}${formatMoney(t.amount, t.currency)}</strong>
+                ${allowDelete ? `<button class="pill outline danger-text" onclick="event.stopPropagation();deleteTransaction('${t.id}')">Del</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      }).join('') || '<div class="card"><div class="muted">No transactions</div></div>';
+    }
+
+    function openAccountDetails(id) {
+      const acc = state.accounts.find(a => a.id === id);
+      if (!acc) return;
+      const txns = state.transactions.filter(t => t.accountId === id || t.toAccountId === id);
+      document.getElementById('acc-detail-body').innerHTML = `
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <div class="row">
+            <button class="icon-btn" title="Back" onclick="closeSheet('acc-detail-sheet')">←</button>
+            <h3 style="margin:0;">Account Details</h3>
+          </div>
+          <div class="menu-wrap">
+            <button class="icon-btn" title="More options" onclick="toggleAccMenu(event)">
+              <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>
+            </button>
+            <div id="acc-overflow-menu" class="overflow-menu hidden">
+              <button class="overflow-item" onclick='closeAccMenu();closeSheet("acc-detail-sheet");openAccountForm(${JSON.stringify(acc)})'>Edit</button>
+              <button class="overflow-item danger-text" onclick="closeAccMenu();deleteAccount('${acc.id}')">Delete</button>
+              <button class="overflow-item" onclick="closeAccMenu();closeSheet('acc-detail-sheet')">Close (✕)</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row">
+            <div class="avatar">${acc.photo ? `<img src="${acc.photo}" />` : acc.name.slice(0,2).toUpperCase()}</div>
+            <div>
+              <div style="font-weight:700;">${acc.name}</div>
+              <div class="muted">${acc.type}${acc.last4 ? ` · <span class="last4-badge">•••• ${acc.last4}</span>` : ''}</div>
+            </div>
+          </div>
+          <div class="big-num" style="margin-top:12px;">${formatAccountBalance(acc.balance, acc.currency)}</div>
+        </div>
+        <div class="label-up" style="margin-bottom:8px;">TRANSACTION HISTORY</div>
+        ${renderGroupedTxHistory(txns, false)}
+        <button type="button" class="fab-btn" title="Add transaction" onclick="openTxSheet('${acc.id}')">
+          <svg class="svg-icon" style="width:24px;height:24px;" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      `;
+      openSheet('acc-detail-sheet');
+    }
+
+    function deleteAccount(id) {
+      if (!confirm('Are you sure you want to delete this account?')) return;
+      state.accounts = state.accounts.filter(a => a.id !== id);
+      saveState();
+      closeSheet('acc-detail-sheet');
+      render();
+    }
+
+    function openTransactionDetails(id) {
+      const t = state.transactions.find(x => x.id === id);
+      if (!t) return;
+      const acc = state.accounts.find(a => a.id === t.accountId);
+      const toAcc = state.accounts.find(a => a.id === t.toAccountId);
+      const rows = [
+        ['Category', t.category || '—'],
+        ['Type', t.type || '—'],
+        ['Amount', `${t.type==='expense'?'-':'+'}${formatMoney(t.amount, t.currency)}`],
+        ['Date', t.date || '—'],
+        ['Account', acc ? `${acc.name} (${acc.currency})` : '—'],
+        ...(t.type === 'transfer' ? [['To Account', toAcc ? `${toAcc.name} (${toAcc.currency})` : '—']] : []),
+        ...(t.sourceOfFund ? [['Source of Fund', t.sourceOfFund]] : [])
+      ];
+      document.getElementById('tx-detail-body').innerHTML = rows.map(([k, v]) => `
+        <div class="detail-row">
+          <span class="muted">${k}</span>
+          <strong style="text-align:right;">${v}</strong>
+        </div>
+      `).join('');
+      document.getElementById('tx-detail-edit-btn').onclick = () => {
+        closeSheet('tx-detail-sheet');
+        openTxSheet(t.accountId, t);
+      };
+      document.getElementById('tx-detail-delete-btn').onclick = () => {
+        deleteTransaction(t.id);
+        closeSheet('tx-detail-sheet');
+      };
+      openSheet('tx-detail-sheet');
+    }
+
+    function openTxSheet(presetAccountId = null, editTx = null) {
+      editingTxId = editTx ? editTx.id : null;
+      const titleEl = document.getElementById('tx-form-title');
+      if (titleEl) titleEl.textContent = editTx ? 'Edit Transaction' : 'New Transaction';
+      const sel = document.getElementById('tx-account');
+      const toSel = document.getElementById('tx-to-account');
+      const opts = state.accounts.map(a => `<option value="${a.id}">${a.name} (${a.currency})</option>`).join('');
+      sel.innerHTML = opts;
+      toSel.innerHTML = opts;
+      if (editTx) {
+        txType = editTx.type || 'expense';
+        document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.txtype === txType));
+        document.getElementById('tx-to-wrap').classList.toggle('hidden', txType !== 'transfer');
+        document.getElementById('tx-source-wrap').classList.toggle('hidden', txType !== 'income');
+        sel.value = editTx.accountId || (state.accounts[0] && state.accounts[0].id) || '';
+        if (editTx.toAccountId) toSel.value = editTx.toAccountId;
+        document.getElementById('tx-amount').value = editTx.amount;
+        document.getElementById('tx-currency').value = editTx.currency || state.currency;
+        document.getElementById('tx-date').value = editTx.date || todayISO();
+        document.getElementById('tx-source').value = editTx.sourceOfFund || '';
+        selectedIcon = editTx.category || (txType === 'income' ? 'Investment' : 'Food');
+        selectedIcon = txType === 'income' ? 'up' : (txType === 'transfer' ? 'transfer' : 'down');
+        document.getElementById('tx-category').value = '';
+      } else {
+        if (presetAccountId) sel.value = presetAccountId;
+        const firstAcc = state.accounts.find(a => a.id === sel.value);
+        document.getElementById('tx-amount').value = '';
+        document.getElementById('tx-currency').value = firstAcc ? firstAcc.currency : state.currency;
+        document.getElementById('tx-date').value = todayISO();
+        document.getElementById('tx-source').value = '';
+        document.getElementById('tx-source-wrap').classList.toggle('hidden', txType !== 'income');
+        document.getElementById('tx-category').value = selectedIcon;
+      }
+      renderIconGrid();
+      updateTxPreview();
+      openSheet('tx-sheet');
+    }
+
+    function setTxType(t) {
+      txType = t;
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.txtype === t));
+      document.getElementById('tx-to-wrap').classList.toggle('hidden', t !== 'transfer');
+      document.getElementById('tx-source-wrap').classList.toggle('hidden', t !== 'income');
+      selectedIcon = t === 'income' ? 'up' : (t === 'transfer' ? 'transfer' : 'down');
+      renderIconGrid();
+    }
+
+    function renderIconGrid() {
+      document.getElementById('tx-icon-grid').innerHTML = [ICON_SET.up, ICON_SET.down, ICON_SET.transfer].map(c => `
+        <button type="button" class="icon-choice ${selectedIcon===c.id?'selected':''}" onclick="selectIcon('${c.id}')" aria-label="icon">
+          <svg class="svg-icon" viewBox="0 0 24 24">${c.svg}</svg>
+        </button>
+      `).join('');
+    }
+    function selectIcon(id) {
+      selectedIcon = id;
+      renderIconGrid();
+    }
+
+    function updateTxPreview() {
+      const amt = parseFloat(document.getElementById('tx-amount').value || '0');
+      const curr = document.getElementById('tx-currency').value;
+      const lkr = toLKR(amt, curr);
+      document.getElementById('tx-conv-preview').textContent = `≈ ${formatMoney(fromLKR(lkr, state.currency))} display`;
+    }
+
+    function saveTransaction() {
+      const accountId = document.getElementById('tx-account').value;
+      const toAccountId = document.getElementById('tx-to-account').value;
+      const category = document.getElementById('tx-category').value.trim() || (txType === 'income' ? 'Income' : (txType === 'transfer' ? 'Transfer' : 'Expense'));
+      const amount = parseFloat(document.getElementById('tx-amount').value);
+      const currency = document.getElementById('tx-currency').value;
+      const date = document.getElementById('tx-date').value || todayISO();
+      if (!accountId || isNaN(amount) || amount <= 0) return;
+
+      const existingIdx = editingTxId ? state.transactions.findIndex(x => x.id === editingTxId) : -1;
+      if (existingIdx > -1) {
+        const oldTx = state.transactions[existingIdx];
+        const oldFrom = state.accounts.find(a => a.id === oldTx.accountId);
+        if (oldTx.type === 'transfer') {
+          const oldTo = state.accounts.find(a => a.id === oldTx.toAccountId);
+          if (oldFrom) oldFrom.balance += fromLKR(toLKR(oldTx.amount, oldTx.currency), oldFrom.currency);
+          if (oldTo) oldTo.balance -= fromLKR(toLKR(oldTx.amount, oldTx.currency), oldTo.currency);
+        } else if (oldFrom) {
+          const oldDelta = fromLKR(toLKR(oldTx.amount, oldTx.currency), oldFrom.currency);
+          oldFrom.balance -= oldTx.type === 'income' ? oldDelta : -oldDelta;
+        }
+      }
+      const fromAcc = state.accounts.find(a => a.id === accountId);
+      if (txType === 'transfer') {
+        const toAcc = state.accounts.find(a => a.id === toAccountId);
+        if (fromAcc) fromAcc.balance -= fromLKR(toLKR(amount, currency), fromAcc.currency);
+        if (toAcc) toAcc.balance += fromLKR(toLKR(amount, currency), toAcc.currency);
+      } else if (fromAcc) {
+        const delta = fromLKR(toLKR(amount, currency), fromAcc.currency);
+        fromAcc.balance += txType === 'income' ? delta : -delta;
+      }
+      const sourceOfFund = txType === 'income' ? (document.getElementById('tx-source')?.value || '').trim() : '';
+      if (existingIdx > -1) {
+        state.transactions[existingIdx] = { id: editingTxId, date, type: txType, accountId, toAccountId, category, sourceOfFund, amount, currency };
+      } else {
+        state.transactions.unshift({ id: 't' + Date.now(), date, type: txType, accountId, toAccountId, category, sourceOfFund, amount, currency });
+      }
+      editingTxId = null;
+      saveState();
+      closeSheet('tx-sheet');
+      render();
+      const accDetailSheet = document.getElementById('acc-detail-sheet');
+      if (accDetailSheet && !accDetailSheet.classList.contains('hidden') && accountId) {
+        openAccountDetails(accountId);
+      }
+    }
+
+    function deleteTransaction(id) {
+      if (!confirm('Are you sure you want to delete this transaction?')) return;
+      const oldTx = state.transactions.find(t => t.id === id);
+      if (oldTx) {
+        const oldFrom = state.accounts.find(a => a.id === oldTx.accountId);
+        if (oldTx.type === 'transfer') {
+          const oldTo = state.accounts.find(a => a.id === oldTx.toAccountId);
+          if (oldFrom) oldFrom.balance += fromLKR(toLKR(oldTx.amount, oldTx.currency), oldFrom.currency);
+          if (oldTo) oldTo.balance -= fromLKR(toLKR(oldTx.amount, oldTx.currency), oldTo.currency);
+        } else if (oldFrom) {
+          const oldDelta = fromLKR(toLKR(oldTx.amount, oldTx.currency), oldFrom.currency);
+          oldFrom.balance -= oldTx.type === 'income' ? oldDelta : -oldDelta;
+        }
+      }
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      render();
+      const accDetailSheet = document.getElementById('acc-detail-sheet');
+      if (accDetailSheet && !accDetailSheet.classList.contains('hidden') && oldTx && oldTx.accountId) {
+        openAccountDetails(oldTx.accountId);
+      }
+    }
+
+    function saveRates() {
+      const usd = parseFloat(document.getElementById('rate-usd').value);
+      if (usd > 0) state.rates.USD = usd;
+      saveState();
+      render();
+    }
+    function resetRates() {
+      state.rates = { ...DEFAULT_RATES };
+      saveState();
+      render();
+    }
+    function savePin() {
+      state.pin = document.getElementById('settings-pin').value.trim();
+      saveState();
+    }
+    let pinEntry = '';
+    function renderPinDots() {
+      const dots = document.querySelectorAll('#pin-dots .pin-dot');
+      dots.forEach((d, i) => d.classList.toggle('filled', i < pinEntry.length));
+    }
+    function clearPinEntry() {
+      pinEntry = '';
+      renderPinDots();
+      document.getElementById('pin-error').textContent = '';
+    }
+    function backspacePinEntry() {
+      pinEntry = pinEntry.slice(0, -1);
+      renderPinDots();
+      document.getElementById('pin-error').textContent = '';
+    }
+    function pressPinKey(digit) {
+      if (!state.pin) return;
+      if (pinEntry.length >= 4) return;
+      pinEntry += digit;
+      renderPinDots();
+      document.getElementById('pin-error').textContent = '';
+      if (pinEntry.length === state.pin.length) {
+        if (pinEntry === state.pin) {
+          unlockApp();
+        } else {
+          document.getElementById('pin-error').textContent = 'Incorrect PIN';
+          setTimeout(() => {
+            pinEntry = '';
+            renderPinDots();
+          }, 220);
+        }
+      }
+    }
+    function unlockApp() {
+      if (pinEntry === state.pin) {
+        document.getElementById('lock-screen').classList.add('hidden');
+        document.getElementById('pin-error').textContent = '';
+        pinEntry = '';
+        renderPinDots();
+      } else {
+        document.getElementById('pin-error').textContent = 'Incorrect PIN';
+      }
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+    function exportJSON() { downloadFile('wallet-backup.json', JSON.stringify(state, null, 2), 'application/json'); }
+    function exportCSV() {
+      const rows = ['id,date,type,category,amount,currency', ...state.transactions.map(t => `${t.id},${t.date},${t.type},"${t.category}",${t.amount},${t.currency}`)];
+      downloadFile('transactions.csv', rows.join('\n'), 'text/csv');
+    }
+    function importBackupFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        if (file.name.endsWith('.json') || text.trim().startsWith('{')) {
+          try {
+            const data = JSON.parse(text);
+            state = { ...defaultState(), ...data, rates: { ...DEFAULT_RATES, ...(data.rates || {}) } };
+            saveState();
+            applyTheme();
+            render();
+          } catch {}
+        } else {
+          const parseCSVLine = (line) => {
+            const out = [];
+            let cur = '', inQ = false;
+            for (let i = 0; i < line.length; i++) {
+              const ch = line[i];
+              if (ch === '"') {
+                if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+                else inQ = !inQ;
+              } else if (ch === ',' && !inQ) {
+                out.push(cur.trim()); cur = '';
+              } else cur += ch;
+            }
+            out.push(cur.trim());
+            return out;
+          };
+          const rawLines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          if (!rawLines.length) return;
+          const header = parseCSVLine(rawLines[0]).map(h => h.toLowerCase());
+          const hasHeader = header.includes('date') || header.includes('amount') || header.includes('type');
+          const dataLines = hasHeader ? rawLines.slice(1) : rawLines;
+          let imported = 0;
+          dataLines.forEach(line => {
+            const cols = parseCSVLine(line);
+            let date, type, category, amount, currency;
+            if (cols.length >= 6 && (hasHeader ? header[0] === 'id' : true)) {
+              date = cols[1]; type = cols[2]; category = cols[3]; amount = parseFloat(cols[4]); currency = cols[5];
+            } else if (cols.length >= 5) {
+              date = cols[0]; type = cols[1]; category = cols[2]; amount = parseFloat(cols[3]); currency = cols[4];
+            } else return;
+            if (!isNaN(amount) && amount > 0) {
+              const normType = (type || '').toLowerCase();
+              state.transactions.unshift({
+                id: 'imp_' + Date.now() + '_' + imported,
+                date: date || todayISO(),
+                type: normType === 'income' ? 'income' : (normType === 'transfer' ? 'transfer' : 'expense'),
+                accountId: state.accounts[0]?.id || 'a1',
+                category: category || 'Imported',
+                amount,
+                currency: ['LKR', 'USD'].includes((currency || '').toUpperCase()) ? currency.toUpperCase() : 'LKR'
+              });
+              imported++;
+            }
+          });
+          saveState();
+          render();
+          alert(`CSV backup restored: ${imported} transaction${imported === 1 ? '' : 's'} added.`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderDonut(entries, total) {
+      const svg = document.getElementById('donut-chart');
+      const legend = document.getElementById('donut-legend');
+      if (!total) {
+        svg.innerHTML = `<circle cx="105" cy="105" r="70" fill="none" stroke="var(--surface-3)" stroke-width="24"/>`;
+        legend.innerHTML = `<span class="muted">No expenses yet</span>`;
+        return;
+      }
+      const shades = ['#ffffff', '#a1a1aa', '#71717a', '#52525b', '#3f3f46'];
+      const r = 70, c = 2 * Math.PI * r;
+      let offset = 0;
+      svg.innerHTML = entries.slice(0, 5).map(([k, v], i) => {
+        const frac = v / total;
+        const len = frac * c;
+        const el = `<circle cx="105" cy="105" r="${r}" fill="none" stroke="${shades[i % shades.length]}" stroke-width="24" stroke-dasharray="${len} ${c}" stroke-dashoffset="${-offset}" transform="rotate(-90 105 105)"/>`;
+        offset += len;
+        return el;
+      }).join('') + `<text x="105" y="110" text-anchor="middle" fill="currentColor" font-size="16" font-weight="700">${formatMoney(fromLKR(total, state.currency))}</text>`;
+      legend.innerHTML = entries.slice(0, 5).map(([k, v], i) => `<span class="pill outline" style="display:inline-flex;align-items:center;gap:6px;"><i style="width:8px;height:8px;border-radius:99px;background:${shades[i%shades.length]};display:inline-block;"></i>${k}</span>`).join('');
+    }
+
+    let suppressAccountClick = false;
+    function handleAccountCardClick(e, id) {
+      if (suppressAccountClick) {
+        suppressAccountClick = false;
+        return;
+      }
+      openAccountDetails(id);
+    }
+    function initAccountLongPressSort() {
+      const container = document.getElementById('accounts-list');
+      if (!container) return;
+      const cards = [...container.querySelectorAll('.account-card')];
+      let activeCard = null;
+      let activeId = null;
+      let pressTimer = null;
+      let startX = 0;
+      let startY = 0;
+      let isSorting = false;
+
+      const clearTargets = () => {
+        container.querySelectorAll('.account-card').forEach(c => c.classList.remove('drag-target'));
+      };
+
+      const finishSort = (commit) => {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+        if (activeCard) {
+          activeCard.classList.remove('dragging');
+          activeCard.style.transform = '';
+        }
+        clearTargets();
+        if (isSorting && commit) {
+          const orderedIds = [...container.querySelectorAll('.account-card')].map(c => c.dataset.accId);
+          const map = new Map(state.accounts.map(a => [a.id, a]));
+          const next = orderedIds.map(id => map.get(id)).filter(Boolean);
+          if (next.length === state.accounts.length) {
+            state.accounts = next;
+            saveState();
+          }
+          suppressAccountClick = true;
+          setTimeout(() => { suppressAccountClick = false; }, 120);
+        }
+        activeCard = null;
+        activeId = null;
+        isSorting = false;
+      };
+
+      cards.forEach(card => {
+        const onPointerDown = (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          startX = e.clientX;
+          startY = e.clientY;
+          activeCard = card;
+          activeId = card.dataset.accId;
+          pressTimer = setTimeout(() => {
+            if (!activeCard) return;
+            isSorting = true;
+            suppressAccountClick = true;
+            activeCard.classList.add('dragging');
+            if (navigator.vibrate) {
+              try { navigator.vibrate(25); } catch {}
+            }
+          }, 360);
+        };
+
+        const onPointerMove = (e) => {
+          if (!activeCard) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (!isSorting) {
+            if (Math.hypot(dx, dy) > 10) {
+              clearTimeout(pressTimer);
+              pressTimer = null;
+              activeCard = null;
+            }
+            return;
+          }
+          e.preventDefault();
+          activeCard.style.transform = `translate3d(0, ${dy}px, 0) scale(1.02)`;
+          const siblings = [...container.querySelectorAll('.account-card')].filter(c => c !== activeCard);
+          clearTargets();
+          for (const sib of siblings) {
+            const rect = sib.getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            if (e.clientY < mid) {
+              sib.classList.add('drag-target');
+              container.insertBefore(activeCard, sib);
+              break;
+            }
+            if (sib === siblings[siblings.length - 1] && e.clientY >= mid) {
+              container.appendChild(activeCard);
+            }
+          }
+        };
+
+        card.addEventListener('pointerdown', onPointerDown);
+        card.addEventListener('pointermove', onPointerMove);
+        card.addEventListener('pointerup', () => finishSort(true));
+        card.addEventListener('pointercancel', () => finishSort(false));
+      });
+    }
+
+    function openAccountSortSheet() {
+      renderAccountSortList();
+      openSheet('acc-sort-sheet');
+    }
+    function renderAccountSortList() {
+      const el = document.getElementById('acc-sort-list');
+      if (!el) return;
+      el.innerHTML = state.accounts.map((a, idx) => `
+        <div class="list-item">
+          <div class="row">
+            <div class="avatar">${a.photo ? `<img src="${a.photo}" />` : a.name.slice(0,2).toUpperCase()}</div>
+            <div>
+              <div style="font-weight:700;">${a.name}${a.last4 ? ` · •••• ${a.last4}` : ''}</div>
+              <div class="muted">${a.type}${a.last4 ? ` · <span class="last4-badge">•••• ${a.last4}</span>` : ''}</div>
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" class="icon-btn" title="Move up" ${idx === 0 ? 'disabled style="opacity:0.35;"' : ''} onclick="moveAccountOrder(${idx}, -1)">↑</button>
+            <button type="button" class="icon-btn" title="Move down" ${idx === state.accounts.length - 1 ? 'disabled style="opacity:0.35;"' : ''} onclick="moveAccountOrder(${idx}, 1)">↓</button>
+          </div>
+        </div>
+      `).join('') || '<div class="muted">No accounts</div>';
+    }
+    function moveAccountOrder(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= state.accounts.length) return;
+      const copy = [...state.accounts];
+      const [item] = copy.splice(index, 1);
+      copy.splice(target, 0, item);
+      state.accounts = copy;
+      saveState();
+      renderAccountSortList();
+      render();
+    }
+
+    function render() {
+      if (state.currency === 'USDT') state.currency = 'LKR';
+      document.querySelectorAll('#currency-switch .pill').forEach(b => b.classList.toggle('active', b.dataset.curr === state.currency));
+      document.getElementById('sid-name').textContent = state.samsungId.name || 'Sanjula Dissanayake';
+      const bg = document.getElementById('sid-bg-img');
+      if (state.samsungId.photo) { bg.src = state.samsungId.photo; bg.classList.remove('hidden'); } else { bg.classList.add('hidden'); }
+
+      const firstSub = state.subscriptions[0];
+      document.getElementById('home-sub-preview').innerHTML = firstSub ? `
+        <div class="row">
+          <div class="avatar">${getSubLogo(firstSub)}</div>
+          <div>
+            <div style="font-weight:700;">${firstSub.name}</div>
+            <div class="muted">In ${firstSub.days} days</div>
+          </div>
+        </div>
+        <span class="muted">${state.subscriptions.length} active</span>
+      ` : '<span class="muted">No subscriptions yet</span>';
+
+      const today = todayISO();
+      const spentTodayLKR = state.transactions.filter(t => t.type === 'expense' && t.date === today).reduce((s, t) => s + toLKR(t.amount, t.currency), 0);
+      document.getElementById('spent-today').textContent = formatMoney(fromLKR(spentTodayLKR, state.currency));
+
+      const monthExpLKR = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + toLKR(t.amount, t.currency), 0);
+      const over = monthExpLKR - state.budgetLimitLKR;
+      const bar = document.getElementById('budget-bar');
+      bar.style.width = Math.min(100, (monthExpLKR / Math.max(1, state.budgetLimitLKR)) * 100) + '%';
+      bar.classList.toggle('over', over > 0);
+      document.getElementById('budget-headline').innerHTML = over > 0
+        ? `<span class="budget-over-text">${formatMoney(fromLKR(over, state.currency))}</span> over this month`
+        : `${formatMoney(fromLKR(Math.max(0, -over), state.currency))} remaining`;
+      document.getElementById('budget-sub').textContent = `${formatMoney(fromLKR(monthExpLKR, state.currency))} spent · ${formatMoney(fromLKR(state.budgetLimitLKR, state.currency))} total`;
+
+      const totalLKR = state.accounts.reduce((s, a) => s + toLKR(a.balance, a.currency), 0);
+
+      updateEyeIcon();
+      const accTotalEl = document.getElementById('accounts-total-lkr'); if (accTotalEl) accTotalEl.textContent = formatMoney(fromLKR(totalLKR, state.currency));
+
+      const homeAccHtml = state.accounts.slice(0, 3).map(a => `
+        <div class="list-item" style="cursor:pointer;" onclick="openAccountDetails('${a.id}')">
+          <div class="row">
+            <div class="avatar">${a.photo ? `<img src="${a.photo}" />` : a.name.slice(0,2).toUpperCase()}</div>
+            <div><div style="font-weight:600;">${a.name}</div><div class="muted">${a.type}${a.last4 ? ` · <span class="last4-badge">•••• ${a.last4}</span>` : ''}</div></div>
+          </div>
+          <span class="muted">›</span>
+        </div>
+      `).join('') || '<div class="muted">No accounts</div>';
+      document.getElementById('home-accounts').innerHTML = homeAccHtml;
+
+      const filteredAccs = state.accounts;
+      const accListEl = document.getElementById('accounts-list');
+      accListEl.innerHTML = filteredAccs.map(a => `
+        <div class="account-card" data-acc-id="${a.id}" onclick="handleAccountCardClick(event, '${a.id}')">
+          <div class="row" style="justify-content:space-between;">
+            <div class="row">
+              <div class="avatar">${a.photo ? `<img src="${a.photo}" />` : a.name.slice(0,2).toUpperCase()}</div>
+              <div>
+                <div style="font-weight:700;">${a.name}</div>
+                <div class="muted">${a.type} · ${a.bank || 'OTHER'}${a.last4 ? ` · <span class="last4-badge">•••• ${a.last4}</span>` : ''}</div>
+              </div>
+            </div>
+            <span class="muted">⋮</span>
+          </div>
+          <div class="big-num" style="margin-top:12px;">${formatAccountBalance(a.balance, a.currency)}</div>
+        </div>
+      `).join('') || '<div class="muted">No matching accounts</div>';
+      initAccountLongPressSort();
+
+      const byCat = {};
+      state.transactions.filter(t => t.type === 'expense').forEach(t => {
+        byCat[t.category] = (byCat[t.category] || 0) + toLKR(t.amount, t.currency);
+      });
+      const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      const top4 = entries.slice(0, 4);
+      document.getElementById('home-top-spenders').innerHTML = top4.length ? top4.map(([k, v]) => `
+        <div class="tile" onclick="switchTab('insights')">
+          <div>${getCategorySvg(k)}</div>
+          <div class="muted" style="margin-top:8px;">${k}</div>
+          <div style="font-weight:700;margin-top:2px;">${formatMoney(fromLKR(v, state.currency))}</div>
+        </div>
+      `).join('') : '<div class="muted">No expenses yet</div>';
+
+      renderDonut(entries, monthExpLKR);
+      document.getElementById('insights-breakdown').innerHTML = entries.map(([k, v]) => {
+        const pct = monthExpLKR ? Math.round((v / monthExpLKR) * 100) : 0;
+        return `
+          <div style="margin-bottom:12px;">
+            <div class="row" style="justify-content:space-between;">
+              <span class="row">${getCategorySvg(k)}<strong>${k}</strong><span class="muted">${pct}%</span></span>
+              <strong>${formatMoney(fromLKR(v, state.currency))}</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('') || '<div class="muted">No expenses yet</div>';
+
+      const q = (document.getElementById('tx-search')?.value || '').toLowerCase();
+      const txFiltered = state.transactions
+        .filter(t => !q || t.category.toLowerCase().includes(q) || t.type.toLowerCase().includes(q) || (t.sourceOfFund || '').toLowerCase().includes(q));
+      document.getElementById('tx-list').innerHTML = renderGroupedTxHistory(txFiltered, true);
+
+      document.getElementById('rate-usd').value = state.rates.USD;
+      document.getElementById('settings-pin').value = state.pin;
+    }
+
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    function scrollAppToTop() {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+    applyTheme();
+    if (state.pin) { pinEntry = ''; renderPinDots(); document.getElementById('lock-screen').classList.remove('hidden'); }
+    render();
+    scrollAppToTop();
+    window.addEventListener('pageshow', scrollAppToTop);
+    window.addEventListener('load', () => setTimeout(scrollAppToTop, 0));
+  </script>
+
+  <script>
+    (function initOneUIDragSheets() {
+      document.querySelectorAll('.sheet-backdrop .sheet').forEach(sheet => {
+        if (sheet.querySelector('.sheet-handle')) return;
+        const handle = document.createElement('div');
+        handle.className = 'sheet-handle';
+        sheet.prepend(handle);
+
+        let startY = 0;
+        let currentY = 0;
+        let dragging = false;
+
+        const onStart = (e) => {
+          const touch = e.touches ? e.touches[0] : e;
+          startY = touch.clientY;
+          currentY = 0;
+          dragging = true;
+          sheet.style.transition = 'none';
+        };
+
+        const onMove = (e) => {
+          if (!dragging) return;
+          const touch = e.touches ? e.touches[0] : e;
+          currentY = Math.max(0, touch.clientY - startY);
+          if (currentY > 0 && e.cancelable) e.preventDefault();
+          sheet.style.transform = `translate3d(0, ${currentY}px, 0)`;
+        };
+
+        const onEnd = () => {
+          if (!dragging) return;
+          dragging = false;
+          sheet.style.transition = 'transform 280ms var(--ease), opacity 200ms var(--ease)';
+          if (currentY > 110) {
+            sheet.style.transform = 'translate3d(0, 100%, 0)';
+            sheet.style.opacity = '0';
+            const backdrop = sheet.closest('.sheet-backdrop');
+            setTimeout(() => {
+              if (backdrop) backdrop.classList.add('hidden');
+              sheet.style.transform = '';
+              sheet.style.opacity = '';
+            }, 220);
+          } else {
+            sheet.style.transform = 'translate3d(0, 0, 0)';
+          }
+        };
+
+        handle.addEventListener('touchstart', onStart, { passive: true });
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('touchend', onEnd);
+      });
+    })();
+  </script>
+</body>
+</html>
