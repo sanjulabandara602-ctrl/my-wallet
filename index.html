@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
-<head><link rel="manifest" href="manifest.json">
-
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
-  <title>Wallet</title>
-  <style>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>Wallet</title>
+    <style>
     :root {
       --bg: #000000;
       --surface: #0c0c0e;
@@ -567,424 +566,461 @@
     .svg-icon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
     .svg-sm { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   </style>
-</head>
-<body>
-  <!-- PIN Lock -->
-  <div id="lock-screen" class="lock-screen hidden">
-    <div class="label-up">Samsung Wallet Lock</div>
-    <h2 style="margin:0;">Enter 4-Digit PIN</h2>
-    <div id="pin-dots" class="pin-dots" aria-hidden="true">
-      <span class="pin-dot"></span>
-      <span class="pin-dot"></span>
-      <span class="pin-dot"></span>
-      <span class="pin-dot"></span>
+  </head>
+  <body>
+    <!-- PIN Lock -->
+    <div id="lock-screen" class="lock-screen hidden">
+      <div class="label-up">Samsung Wallet Lock</div>
+      <h2 style="margin:0;">Enter 4-Digit PIN</h2>
+      <div id="pin-dots" class="pin-dots" aria-hidden="true">
+        <span class="pin-dot">
+        </span>
+        <span class="pin-dot">
+        </span>
+        <span class="pin-dot">
+        </span>
+        <span class="pin-dot">
+        </span>
+      </div>
+      <div id="pin-error" class="danger-text" style="font-size:13px;min-height:18px;">
+      </div>
+      <div class="pin-pad" role="group" aria-label="PIN keypad">
+        <button type="button" class="pin-key" onclick="pressPinKey('1')">1</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('2')">2</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('3')">3</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('4')">4</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('5')">5</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('6')">6</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('7')">7</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('8')">8</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('9')">9</button>
+        <button type="button" class="pin-key ghost" onclick="clearPinEntry()">Clear</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('0')">0</button>
+        <button type="button" class="pin-key ghost" onclick="backspacePinEntry()" aria-label="Backspace">⌫</button>
+      </div>
     </div>
-    <div id="pin-error" class="danger-text" style="font-size:13px;min-height:18px;"></div>
-    <div class="pin-pad" role="group" aria-label="PIN keypad">
-      <button type="button" class="pin-key" onclick="pressPinKey('1')">1</button>
-      <button type="button" class="pin-key" onclick="pressPinKey('2')">2</button>
-      <button type="button" class="pin-key" onclick="pressPinKey('3')">3</button>
-      <button type="button" class="pin-key" onclick="pressPinKey('4')">4</button>
-      <button type="button" class="pin-key" onclick="pressPinKey('5')">5</button>
-      <button type="button" class="pin-key" onclick="pressPinKey('6')">6</button>
-      <button type="button" class="pin-key" onclick="pressPinKey('7')">7</button>
-      <button type="button" class="pin-key" onclick="pressPinKey('8')">8</button>
-      <button type="button" class="pin-key" onclick="pressPinKey('9')">9</button>
-      <button type="button" class="pin-key ghost" onclick="clearPinEntry()">Clear</button>
-      <button type="button" class="pin-key" onclick="pressPinKey('0')">0</button>
-      <button type="button" class="pin-key ghost" onclick="backspacePinEntry()" aria-label="Backspace">⌫</button>
-    </div>
-  </div>
-
-  <main class="app">
-    <header class="topbar">
-      <h1 class="title">wallet</h1>
-      <div class="row">
-        <button id="hdr-add-btn" class="icon-btn hidden" title="Add Account" onclick="openAccountForm()">
-          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-        <button class="icon-btn" title="Transactions" onclick="openTxSheet()">
-          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M8 19V5M4 9l4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg>
-        </button>
-        <button class="icon-btn" title="My Account" onclick="openSheet('sid-sheet')">
-          <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- HOME TAB -->
-    <section id="tab-home">
-      <div class="sid-card" onclick="openSidDetailsSheet()">
-        <img id="sid-bg-img" class="bg-photo hidden" alt="" />
-        <div class="sid-overlay"></div>
-        <div class="sid-content row" style="justify-content:space-between;">
-          <span class="label-up" style="color:var(--text);">SAMSUNG ID</span>
-          <button type="button" class="pill-btn" onclick="event.stopPropagation(); openSheet('sid-sheet');">Edit</button>
-        </div>
-        <div class="sid-content">
-          <div id="sid-name" style="font-size:22px;font-weight:700;">Sanjula Dissanayake</div>
-          <div class="muted" style="margin-top:4px;">Tap card for details</div>
-        </div>
-        <div class="sid-content row" style="justify-content:space-between;">
-          <span class="muted">WALLET PASS</span>
-          <span class="label-up" style="color:var(--text);">ONE UI PASS</span>
-        </div>
-      </div>
-
-      <div class="card" onclick="openSheet('sub-sheet')" style="cursor:pointer;">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-          <span class="label-up">SUBSCRIPTIONS</span>
-          <span class="muted">All ›</span>
-        </div>
-        <div id="home-sub-preview" class="row" style="justify-content:space-between;"></div>
-      </div>
-
-      <div class="card">
-        <div class="muted">Hey Sanjula</div>
-        <div id="spent-today" class="big-num">Rs. 0.00</div>
-        <div class="muted">Spent today</div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-          <div>
-            <div class="label-up">MY ACCOUNTS</div>
-          </div>
-          <button class="pill active" onclick="switchTab('accounts')">View all</button>
-        </div>
-        <div id="home-accounts"></div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <span class="label-up">BUDGETS</span>
-          <button class="pill outline" onclick="openBudgetSheet()">Edit limit</button>
-        </div>
-        <div id="budget-headline" style="font-size:20px;font-weight:700;margin-top:8px;"></div>
-        <div class="bar-track"><div id="budget-bar" class="bar-fill" style="width:0%;"></div></div>
-        <div id="budget-sub" class="muted" style="margin-top:8px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="label-up">TOP SPENDERS</div>
-        <div style="font-size:18px;font-weight:700;margin:4px 0 12px;">Where your money went</div>
-        <div id="home-top-spenders" class="grid-2"></div>
-      </div>
-    </section>
-
-    <!-- ACCOUNTS TAB -->
-    <section id="tab-accounts" class="tab-pane hidden">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <div>
-          <h2 style="margin:0;font-size:24px;">My Accounts</h2>
-        </div>
+    <main class="app">
+      <header class="topbar">
+        <h1 class="title">wallet</h1>
         <div class="row">
-          <button id="acc-sort-btn" class="pill outline" title="Custom sort accounts" onclick="openAccountSortSheet()">Sort</button>
-          <button id="acc-hide-btn" class="icon-btn" title="Hide or show balances" onclick="toggleBalancesHidden()">
-            <svg id="acc-eye-icon" class="svg-icon" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          <button id="hdr-add-btn" class="icon-btn hidden" title="Add Account" onclick="openAccountForm()">
+            <svg class="svg-icon" viewBox="0 0 24 24">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </button>
+          <button class="icon-btn" title="Transactions" onclick="openTxSheet()">
+            <svg class="svg-icon" viewBox="0 0 24 24">
+              <path d="M8 19V5M4 9l4-4 4 4M16 5v14m-4-4 4 4 4-4"/>
+            </svg>
+          </button>
+          <button class="icon-btn" title="My Account" onclick="openSheet('sid-sheet')">
+            <svg class="svg-icon" viewBox="0 0 24 24">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 20a8 8 0 0 1 16 0"/>
+            </svg>
           </button>
         </div>
-      </div>
-      <div id="accounts-list"></div>
-    </section>
-
-    <!-- INSIGHTS TAB -->
-    <section id="tab-insights" class="tab-pane hidden">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-        <h2 style="margin:0;font-size:24px;">Insights</h2>
-        <span class="pill outline">December 2026</span>
-      </div>
-      <div class="card" style="display:flex;flex-direction:column;align-items:center;">
-        <svg id="donut-chart" width="210" height="210" viewBox="0 0 210 210"></svg>
-        <div id="donut-legend" class="row" style="flex-wrap:wrap;justify-content:center;margin-top:10px;"></div>
-      </div>
-      <div class="card">
-        <div class="label-up" style="margin-bottom:8px;">CATEGORY BREAKDOWN</div>
-        <div id="insights-breakdown"></div>
-      </div>
-    </section>
-
-    <!-- TRANSACTIONS TAB -->
-    <section id="tab-transactions" class="tab-pane hidden">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-        <h2 style="margin:0;font-size:24px;">Transactions</h2>
-        <button class="pill active" onclick="openTxSheet()">+ New</button>
-      </div>
-      <input id="tx-search" placeholder="Search category or account..." oninput="render()" />
-      <div id="tx-list"></div>
-    </section>
-
-    <!-- SETTINGS TAB -->
-    <section id="tab-settings" class="tab-pane hidden">
-      <h2 style="margin:0 0 12px;font-size:24px;">Settings</h2>
-      <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-          <div>
-            <div style="font-weight:700;">Appearance</div>
-            <div id="theme-label" class="muted">True Black Dark Mode</div>
+      </header>
+      <!-- HOME TAB -->
+      <section id="tab-home">
+        <div class="sid-card" onclick="openSidDetailsSheet()">
+          <img id="sid-bg-img" class="bg-photo hidden" alt="" />
+          <div class="sid-overlay">
           </div>
-          <button class="pill active" onclick="toggleTheme()">Switch</button>
+          <div class="sid-content row" style="justify-content:space-between;">
+            <span class="label-up" style="color:var(--text);">SAMSUNG ID</span>
+            <button type="button" class="pill-btn" onclick="event.stopPropagation(); openSheet('sid-sheet');">Edit</button>
+          </div>
+          <div class="sid-content">
+            <div id="sid-name" style="font-size:22px;font-weight:700;">Sanjula Dissanayake</div>
+            <div class="muted" style="margin-top:4px;">Tap card for details</div>
+          </div>
+          <div class="sid-content row" style="justify-content:space-between;">
+            <span class="muted">WALLET PASS</span>
+            <span class="label-up" style="color:var(--text);">ONE UI PASS</span>
+          </div>
         </div>
-        <div class="label-up" style="margin-bottom:6px;">OFFLINE EXCHANGE RATES</div>
-        <label class="muted">1 USD = ? LKR</label>
-        <input id="rate-usd" type="number" step="0.01" />
-        <div class="row">
-          <button class="btn secondary" onclick="resetRates()">Reset</button>
-          <button class="btn" onclick="saveRates()">Save Rates</button>
+        <div class="card" onclick="openSheet('sub-sheet')" style="cursor:pointer;">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <span class="label-up">SUBSCRIPTIONS</span>
+            <span class="muted">All ›</span>
+          </div>
+          <div id="home-sub-preview" class="row" style="justify-content:space-between;">
+          </div>
+        </div>
+        <div class="card">
+          <div class="muted">Hey Sanjula</div>
+          <div id="spent-today" class="big-num">Rs. 0.00</div>
+          <div class="muted">Spent today</div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+            <div>
+              <div class="label-up">MY ACCOUNTS</div>
+            </div>
+            <button class="pill active" onclick="switchTab('accounts')">View all</button>
+          </div>
+          <div id="home-accounts">
+          </div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <span class="label-up">BUDGETS</span>
+            <button class="pill outline" onclick="openBudgetSheet()">Edit limit</button>
+          </div>
+          <div id="budget-headline" style="font-size:20px;font-weight:700;margin-top:8px;">
+          </div>
+          <div class="bar-track">
+            <div id="budget-bar" class="bar-fill" style="width:0%;">
+            </div>
+          </div>
+          <div id="budget-sub" class="muted" style="margin-top:8px;">
+          </div>
+        </div>
+        <div class="card">
+          <div class="label-up">TOP SPENDERS</div>
+          <div style="font-size:18px;font-weight:700;margin:4px 0 12px;">Where your money went</div>
+          <div id="home-top-spenders" class="grid-2">
+          </div>
+        </div>
+      </section>
+      <!-- ACCOUNTS TAB -->
+      <section id="tab-accounts" class="tab-pane hidden">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;font-size:24px;">My Accounts</h2>
+          </div>
+          <div class="row">
+            <button id="acc-sort-btn" class="pill outline" title="Custom sort accounts" onclick="openAccountSortSheet()">Sort</button>
+            <button id="acc-hide-btn" class="icon-btn" title="Hide or show balances" onclick="toggleBalancesHidden()">
+              <svg id="acc-eye-icon" class="svg-icon" viewBox="0 0 24 24">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="accounts-list">
+        </div>
+      </section>
+      <!-- INSIGHTS TAB -->
+      <section id="tab-insights" class="tab-pane hidden">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <h2 style="margin:0;font-size:24px;">Insights</h2>
+          <span class="pill outline">December 2026</span>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;align-items:center;">
+          <svg id="donut-chart" width="210" height="210" viewBox="0 0 210 210">
+          </svg>
+          <div id="donut-legend" class="row" style="flex-wrap:wrap;justify-content:center;margin-top:10px;">
+          </div>
+        </div>
+        <div class="card">
+          <div class="label-up" style="margin-bottom:8px;">CATEGORY BREAKDOWN</div>
+          <div id="insights-breakdown">
+          </div>
+        </div>
+      </section>
+      <!-- TRANSACTIONS TAB -->
+      <section id="tab-transactions" class="tab-pane hidden">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <h2 style="margin:0;font-size:24px;">Transactions</h2>
+          <button class="pill active" onclick="openTxSheet()">+ New</button>
+        </div>
+        <input id="tx-search" placeholder="Search category or account..." oninput="render()" />
+        <div id="tx-list">
+        </div>
+      </section>
+      <!-- SETTINGS TAB -->
+      <section id="tab-settings" class="tab-pane hidden">
+        <h2 style="margin:0 0 12px;font-size:24px;">Settings</h2>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+            <div>
+              <div style="font-weight:700;">Appearance</div>
+              <div id="theme-label" class="muted">True Black Dark Mode</div>
+            </div>
+            <button class="pill active" onclick="toggleTheme()">Switch</button>
+          </div>
+          <div class="label-up" style="margin-bottom:6px;">OFFLINE EXCHANGE RATES</div>
+          <label class="muted">1 USD = ? LKR</label>
+          <input id="rate-usd" type="number" step="0.01" />
+          <div class="row">
+            <button class="btn secondary" onclick="resetRates()">Reset</button>
+            <button class="btn" onclick="saveRates()">Save Rates</button>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:6px;">App Lock PIN</div>
+          <input id="settings-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN (blank to disable)" />
+          <button class="btn secondary" onclick="savePin()">Save PIN</button>
+        </div>
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:8px;">Backup & Restore</div>
+          <button class="btn secondary" style="margin-bottom:8px;" onclick="exportJSON()">Export JSON Backup</button>
+          <button class="btn secondary" style="margin-bottom:10px;" onclick="exportCSV()">Export Transactions CSV</button>
+          <button type="button" class="btn" style="margin-bottom:8px;" onclick="triggerMyFilesCSVRestore()">Restore CSV from My Files</button>
+          <input id="csv-myfiles-input" type="file" accept=".csv,text/csv,text/comma-separated-values,application/vnd.ms-excel,*/*" class="hidden" onchange="importBackupFile(event)" />
+          <label class="muted" style="display:block;margin-top:4px;">Or restore JSON / CSV</label>
+          <input id="backup-file-input" type="file" accept=".json,.csv,application/json,text/csv,*/*" onchange="importBackupFile(event)" />
+          <div id="backup-status" class="muted" style="margin-top:2px;">
+          </div>
+        </div>
+      </section>
+    </main>
+    <nav class="bottom-nav" style="grid-template-columns: repeat(4, 1fr);">
+      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+        <svg class="svg-sm" viewBox="0 0 24 24">
+          <path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>
+        </svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-tab="accounts" onclick="switchTab('accounts')">
+        <svg class="svg-sm" viewBox="0 0 24 24">
+          <rect x="2" y="5" width="20" height="14" rx="3"/>
+          <path d="M2 10h20"/>
+        </svg>
+        <span>Accounts</span>
+      </button>
+      <button class="nav-btn" data-tab="insights" onclick="switchTab('insights')">
+        <svg class="svg-sm" viewBox="0 0 24 24">
+          <path d="M12 3a9 9 0 1 0 9 9h-9z"/>
+          <path d="M15 3a9 9 0 0 1 6 6h-6z"/>
+        </svg>
+        <span>Insights</span>
+      </button>
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+        <svg class="svg-sm" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+    <!-- Samsung ID Details Sheet -->
+    <div id="sid-detail-sheet" class="sheet-backdrop fullscreen hidden" onclick="backdropClose(event,'sid-detail-sheet')">
+      <div class="sheet">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <div class="row">
+            <button class="icon-btn" title="Back" onclick="closeSheet('sid-detail-sheet')">←</button>
+            <h3 style="margin:0;">Samsung ID Details</h3>
+          </div>
+          <div class="row">
+            <button class="pill outline" onclick="closeSheet('sid-detail-sheet'); openSheet('sid-sheet');">Edit</button>
+            <button class="icon-btn" onclick="closeSheet('sid-detail-sheet')">✕</button>
+          </div>
+        </div>
+        <div id="sid-detail-body" class="detail-box">
         </div>
       </div>
-
-      <div class="card">
-        <div style="font-weight:700;margin-bottom:6px;">App Lock PIN</div>
-        <input id="settings-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN (blank to disable)" />
-        <button class="btn secondary" onclick="savePin()">Save PIN</button>
-      </div>
-
-      <div class="card">
-        <div style="font-weight:700;margin-bottom:8px;">Backup & Restore</div>
-        <button class="btn secondary" style="margin-bottom:8px;" onclick="exportJSON()">Export JSON Backup</button>
-        <button class="btn secondary" style="margin-bottom:10px;" onclick="exportCSV()">Export Transactions CSV</button>
-        <label class="muted">Restore from JSON or CSV</label>
-        <input type="file" accept=".json,.csv,application/json,text/csv" onchange="importBackupFile(event)" />
-      </div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav" style="grid-template-columns: repeat(4, 1fr);">
-    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
-      <svg class="svg-sm" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
-      <span>Home</span>
-    </button>
-    <button class="nav-btn" data-tab="accounts" onclick="switchTab('accounts')">
-      <svg class="svg-sm" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
-      <span>Accounts</span>
-    </button>
-    <button class="nav-btn" data-tab="insights" onclick="switchTab('insights')">
-      <svg class="svg-sm" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3a9 9 0 0 1 6 6h-6z"/></svg>
-      <span>Insights</span>
-    </button>
-    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
-      <svg class="svg-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>Settings</span>
-    </button>
-  </nav>
-
-  <!-- Samsung ID Details Sheet -->
-  <div id="sid-detail-sheet" class="sheet-backdrop fullscreen hidden" onclick="backdropClose(event,'sid-detail-sheet')">
-    <div class="sheet">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-        <div class="row">
-          <button class="icon-btn" title="Back" onclick="closeSheet('sid-detail-sheet')">←</button>
-          <h3 style="margin:0;">Samsung ID Details</h3>
-        </div>
-        <div class="row">
-          <button class="pill outline" onclick="closeSheet('sid-detail-sheet'); openSheet('sid-sheet');">Edit</button>
-          <button class="icon-btn" onclick="closeSheet('sid-detail-sheet')">✕</button>
-        </div>
-      </div>
-      <div id="sid-detail-body" class="detail-box"></div>
     </div>
-  </div>
-
-  <!-- Samsung ID Sheet -->
-  <div id="sid-sheet" class="sheet-backdrop hidden" onclick="backdropClose(event,'sid-sheet')">
-    <div class="sheet">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-        <div class="row">
-          <button class="icon-btn" title="Back" onclick="closeSheet('sid-sheet')">←</button>
-          <h3 style="margin:0;">Samsung ID</h3>
+    <!-- Samsung ID Sheet -->
+    <div id="sid-sheet" class="sheet-backdrop hidden" onclick="backdropClose(event,'sid-sheet')">
+      <div class="sheet">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <div class="row">
+            <button class="icon-btn" title="Back" onclick="closeSheet('sid-sheet')">←</button>
+            <h3 style="margin:0;">Samsung ID</h3>
+          </div>
+          <button class="icon-btn" onclick="closeSheet('sid-sheet')">✕</button>
         </div>
-        <button class="icon-btn" onclick="closeSheet('sid-sheet')">✕</button>
+        <input id="sid-name-input" placeholder="Full name" />
+        <input id="sid-email-input" type="email" placeholder="Email address" />
+        <input id="sid-device-input" placeholder="Device name (e.g. Galaxy S22+)" />
+        <input id="sid-phone-input" type="tel" placeholder="Phone number" />
+        <input id="sid-id-input" placeholder="ID number / badge" />
+        <input id="sid-note-input" placeholder="Note / location" />
+        <div class="label-up" style="margin:4px 0 6px;">ADDITIONAL DETAILS</div>
+        <div id="sid-extra-editor" style="margin-bottom:8px;">
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input id="sid-extra-label" placeholder="Label (e.g. NIC, Blood Group)" style="margin-bottom:0;" />
+          <input id="sid-extra-value" placeholder="Value" style="margin-bottom:0;" />
+        </div>
+        <button type="button" class="btn secondary" style="margin-bottom:10px;" onclick="addSidExtraField()">+ Add Detail</button>
+        <label class="btn secondary" for="sid-photo-input" style="display:block;text-align:center;margin-bottom:8px;">Upload Custom Card Photo</label>
+        <input id="sid-photo-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, b64 => { tempSidPhoto = b64; clearSidPhoto = false; })" />
+        <button id="sid-remove-photo-btn" type="button" class="btn danger hidden" style="margin-bottom:10px;" onclick="removeSidPhoto()">Remove Custom Card Photo</button>
+        <button class="btn" onclick="saveSamsungId()">Save Samsung ID</button>
       </div>
-      <input id="sid-name-input" placeholder="Full name" />
-      <input id="sid-email-input" type="email" placeholder="Email address" />
-      <input id="sid-device-input" placeholder="Device name (e.g. Galaxy S22+)" />
-      <input id="sid-phone-input" type="tel" placeholder="Phone number" />
-      <input id="sid-id-input" placeholder="ID number / badge" />
-      <input id="sid-note-input" placeholder="Note / location" />
-      <div class="label-up" style="margin:4px 0 6px;">ADDITIONAL DETAILS</div>
-      <div id="sid-extra-editor" style="margin-bottom:8px;"></div>
-      <div class="grid-2" style="margin-bottom:10px;">
-        <input id="sid-extra-label" placeholder="Label (e.g. NIC, Blood Group)" style="margin-bottom:0;" />
-        <input id="sid-extra-value" placeholder="Value" style="margin-bottom:0;" />
-      </div>
-      <button type="button" class="btn secondary" style="margin-bottom:10px;" onclick="addSidExtraField()">+ Add Detail</button>
-      <label class="btn secondary" for="sid-photo-input" style="display:block;text-align:center;margin-bottom:8px;">Upload Custom Card Photo</label>
-      <input id="sid-photo-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, b64 => { tempSidPhoto = b64; clearSidPhoto = false; })" />
-      <button id="sid-remove-photo-btn" type="button" class="btn danger hidden" style="margin-bottom:10px;" onclick="removeSidPhoto()">Remove Custom Card Photo</button>
-      <button class="btn" onclick="saveSamsungId()">Save Samsung ID</button>
     </div>
-  </div>
-
-  <!-- Subscriptions Sheet -->
-  <div id="sub-sheet" class="sheet-backdrop hidden" onclick="backdropClose(event,'sub-sheet')">
-    <div class="sheet">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-        <div class="row">
-          <button class="icon-btn" title="Back" onclick="closeSheet('sub-sheet')">←</button>
-          <h3 style="margin:0;">Subscriptions</h3>
+    <!-- Subscriptions Sheet -->
+    <div id="sub-sheet" class="sheet-backdrop hidden" onclick="backdropClose(event,'sub-sheet')">
+      <div class="sheet">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <div class="row">
+            <button class="icon-btn" title="Back" onclick="closeSheet('sub-sheet')">←</button>
+            <h3 style="margin:0;">Subscriptions</h3>
+          </div>
+          <button class="icon-btn" onclick="closeSheet('sub-sheet')">✕</button>
         </div>
-        <button class="icon-btn" onclick="closeSheet('sub-sheet')">✕</button>
+        <div id="sub-list" style="margin-bottom:14px;">
+        </div>
+        <div class="label-up" style="margin-bottom:6px;">ADD SUBSCRIPTION</div>
+        <input id="sub-name" list="sub-presets" placeholder="Service (Spotify, YouTube, YT Music, Gemini, ChatGPT, Dialog TV, Airtel)" />
+        <datalist id="sub-presets">
+          <option value="Spotify Music">
+          </option>
+          <option value="YouTube">
+          </option>
+          <option value="YT Music">
+          </option>
+          <option value="Gemini">
+          </option>
+          <option value="ChatGPT">
+          </option>
+          <option value="Dialog TV">
+          </option>
+          <option value="Airtel">
+          </option>
+        </datalist>
+        <div class="grid-2">
+          <input id="sub-amount" type="number" step="0.01" placeholder="Amount" />
+          <select id="sub-currency">
+            <option value="LKR">LKR</option>
+            <option value="USD">USD</option>
+          </select>
+        </div>
+        <input id="sub-days" type="number" placeholder="Due in days" value="19" />
+        <label class="btn secondary" for="sub-photo-input" style="display:block;text-align:center;margin-bottom:10px;">Upload Custom Logo Photo</label>
+        <input id="sub-photo-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, b64 => { tempSubPhoto = b64; })" />
+        <button class="btn" onclick="addSubscription()">Save Subscription</button>
       </div>
-      <div id="sub-list" style="margin-bottom:14px;"></div>
-      <div class="label-up" style="margin-bottom:6px;">ADD SUBSCRIPTION</div>
-      <input id="sub-name" list="sub-presets" placeholder="Service (Spotify, YouTube, YT Music, Gemini, ChatGPT, Dialog TV, Airtel)" />
-      <datalist id="sub-presets">
-        <option value="Spotify Music"></option>
-        <option value="YouTube"></option>
-        <option value="YT Music"></option>
-        <option value="Gemini"></option>
-        <option value="ChatGPT"></option>
-        <option value="Dialog TV"></option>
-        <option value="Airtel"></option>
-      </datalist>
-      <div class="grid-2">
-        <input id="sub-amount" type="number" step="0.01" placeholder="Amount" />
-        <select id="sub-currency">
-          <option value="LKR">LKR</option>
-          <option value="USD">USD</option>
+    </div>
+    <!-- Budget Sheet -->
+    <div id="budget-sheet" class="sheet-backdrop hidden" onclick="backdropClose(event,'budget-sheet')">
+      <div class="sheet">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <div class="row">
+            <button class="icon-btn" title="Back" onclick="closeSheet('budget-sheet')">←</button>
+            <h3 style="margin:0;">Monthly Budget (LKR)</h3>
+          </div>
+          <button class="icon-btn" onclick="closeSheet('budget-sheet')">✕</button>
+        </div>
+        <input id="budget-limit-input" type="number" step="100" placeholder="Monthly limit in LKR" />
+        <button class="btn" onclick="saveBudgetLimit()">Save Budget</button>
+      </div>
+    </div>
+    <!-- Custom Account Sort Sheet -->
+    <div id="acc-sort-sheet" class="sheet-backdrop top hidden" onclick="backdropClose(event,'acc-sort-sheet')">
+      <div class="sheet">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <div class="row">
+            <button class="icon-btn" title="Back" onclick="closeSheet('acc-sort-sheet')">←</button>
+            <h3 style="margin:0;">Sort Accounts</h3>
+          </div>
+          <button class="icon-btn" onclick="closeSheet('acc-sort-sheet')">✕</button>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">Move accounts up or down to set your custom order.</div>
+        <div id="acc-sort-list" style="margin-bottom:12px;">
+        </div>
+        <button class="btn" onclick="closeSheet('acc-sort-sheet')">Done</button>
+      </div>
+    </div>
+    <!-- Account Form Sheet -->
+    <div id="acc-sheet" class="sheet-backdrop top hidden" onclick="backdropClose(event,'acc-sheet')">
+      <div class="sheet">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <div class="row">
+            <button class="icon-btn" title="Back" onclick="closeSheet('acc-sheet')">←</button>
+            <h3 id="acc-form-title" style="margin:0;">Account</h3>
+          </div>
+          <button class="icon-btn" onclick="closeSheet('acc-sheet')">✕</button>
+        </div>
+        <input id="acc-name" placeholder="Account name (e.g. Commercial Bank)" />
+        <div class="grid-2">
+          <select id="acc-type">
+            <option value="Saving">Saving</option>
+            <option value="Money Market">Money Market</option>
+            <option value="Unit Trust">Unit Trust</option>
+            <option value="Treasuries">Treasuries</option>
+            <option value="Equities">Equities</option>
+            <option value="Gold">Gold</option>
+            <option value="Crypto">Crypto</option>
+            <option value="Cash">Cash</option>
+            <option value="Other">Other</option>
+          </select>
+          <select id="acc-currency">
+            <option value="LKR">LKR</option>
+            <option value="USD">USD</option>
+          </select>
+        </div>
+        <input id="acc-last4" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="Last 4 digits (optional, e.g. 4821)" />
+        <input id="acc-balance" type="number" step="0.01" placeholder="Balance" />
+        <label class="btn secondary" for="acc-photo-input" style="display:block;text-align:center;margin-bottom:8px;">Upload Custom Bank Logo</label>
+        <input id="acc-photo-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, b64 => { tempAccPhoto = b64; clearAccPhoto = false; })" />
+        <button id="acc-remove-photo-btn" type="button" class="btn danger hidden" style="margin-bottom:10px;" onclick="removeAccPhoto()">Remove Custom Bank Logo</button>
+        <button class="btn" onclick="saveAccount()">Save Account</button>
+      </div>
+    </div>
+    <!-- Account Details Sheet -->
+    <div id="acc-detail-sheet" class="sheet-backdrop fullscreen hidden" onclick="backdropClose(event,'acc-detail-sheet')">
+      <div class="sheet" id="acc-detail-body">
+      </div>
+    </div>
+    <!-- Transaction Details Sheet -->
+    <div id="tx-detail-sheet" class="sheet-backdrop top hidden" onclick="backdropClose(event,'tx-detail-sheet')">
+      <div class="sheet">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <div class="row">
+            <button class="icon-btn" title="Back" onclick="closeSheet('tx-detail-sheet')">←</button>
+            <h3 style="margin:0;">Transaction Details</h3>
+          </div>
+          <button class="icon-btn" onclick="closeSheet('tx-detail-sheet')">✕</button>
+        </div>
+        <div id="tx-detail-body" class="detail-box">
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <button id="tx-detail-edit-btn" class="btn secondary">Edit</button>
+          <button id="tx-detail-delete-btn" class="btn danger">Delete</button>
+        </div>
+      </div>
+    </div>
+    <!-- New Transaction Sheet -->
+    <div id="tx-sheet" class="sheet-backdrop top hidden" onclick="backdropClose(event,'tx-sheet')">
+      <div class="sheet">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <div class="row">
+            <button class="icon-btn" title="Back" onclick="closeSheet('tx-sheet')">←</button>
+            <h3 id="tx-form-title" style="margin:0;">New Transaction</h3>
+          </div>
+          <button class="icon-btn" onclick="closeSheet('tx-sheet')">✕</button>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn active" data-txtype="expense" onclick="setTxType('expense')">Expense</button>
+          <button class="seg-btn" data-txtype="income" onclick="setTxType('income')">Income</button>
+          <button class="seg-btn" data-txtype="transfer" onclick="setTxType('transfer')">Transfer</button>
+        </div>
+        <div class="grid-2">
+          <input id="tx-amount" type="number" step="0.01" placeholder="0.00" oninput="updateTxPreview()" />
+          <select id="tx-currency" onchange="updateTxPreview()">
+            <option value="LKR">LKR</option>
+            <option value="USD">USD</option>
+          </select>
+        </div>
+        <div id="tx-conv-preview" class="muted" style="margin-bottom:10px;">
+        </div>
+        <label class="muted">From Account</label>
+        <select id="tx-account">
         </select>
-      </div>
-      <input id="sub-days" type="number" placeholder="Due in days" value="19" />
-      <label class="btn secondary" for="sub-photo-input" style="display:block;text-align:center;margin-bottom:10px;">Upload Custom Logo Photo</label>
-      <input id="sub-photo-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, b64 => { tempSubPhoto = b64; })" />
-      <button class="btn" onclick="addSubscription()">Save Subscription</button>
-    </div>
-  </div>
-
-  <!-- Budget Sheet -->
-  <div id="budget-sheet" class="sheet-backdrop hidden" onclick="backdropClose(event,'budget-sheet')">
-    <div class="sheet">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-        <div class="row">
-          <button class="icon-btn" title="Back" onclick="closeSheet('budget-sheet')">←</button>
-          <h3 style="margin:0;">Monthly Budget (LKR)</h3>
+        <div id="tx-to-wrap" class="hidden">
+          <label class="muted">To Account</label>
+          <select id="tx-to-account">
+          </select>
         </div>
-        <button class="icon-btn" onclick="closeSheet('budget-sheet')">✕</button>
-      </div>
-      <input id="budget-limit-input" type="number" step="100" placeholder="Monthly limit in LKR" />
-      <button class="btn" onclick="saveBudgetLimit()">Save Budget</button>
-    </div>
-  </div>
-
-  <!-- Custom Account Sort Sheet -->
-  <div id="acc-sort-sheet" class="sheet-backdrop top hidden" onclick="backdropClose(event,'acc-sort-sheet')">
-    <div class="sheet">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-        <div class="row">
-          <button class="icon-btn" title="Back" onclick="closeSheet('acc-sort-sheet')">←</button>
-          <h3 style="margin:0;">Sort Accounts</h3>
+        <div id="tx-source-wrap" class="hidden">
+          <label class="muted">Source of Fund</label>
+          <input id="tx-source" placeholder="Source of fund (e.g. Salary, Client, Dividend, Bonus)" />
         </div>
-        <button class="icon-btn" onclick="closeSheet('acc-sort-sheet')">✕</button>
-      </div>
-      <div class="muted" style="margin-bottom:10px;">Move accounts up or down to set your custom order.</div>
-      <div id="acc-sort-list" style="margin-bottom:12px;"></div>
-      <button class="btn" onclick="closeSheet('acc-sort-sheet')">Done</button>
-    </div>
-  </div>
-
-  <!-- Account Form Sheet -->
-  <div id="acc-sheet" class="sheet-backdrop top hidden" onclick="backdropClose(event,'acc-sheet')">
-    <div class="sheet">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-        <div class="row">
-          <button class="icon-btn" title="Back" onclick="closeSheet('acc-sheet')">←</button>
-          <h3 id="acc-form-title" style="margin:0;">Account</h3>
+        <div class="label-up" style="margin-bottom:6px;">ICON</div>
+        <div id="tx-icon-grid" class="icon-grid" style="grid-template-columns: repeat(3, 1fr);">
         </div>
-        <button class="icon-btn" onclick="closeSheet('acc-sheet')">✕</button>
-      </div>
-      <input id="acc-name" placeholder="Account name (e.g. Commercial Bank)" />
-      <div class="grid-2">
-        <select id="acc-type">
-          <option value="Saving">Saving</option>
-          <option value="Money Market">Money Market</option>
-          <option value="Unit Trust">Unit Trust</option>
-          <option value="Treasuries">Treasuries</option>
-          <option value="Equities">Equities</option>
-          <option value="Gold">Gold</option>
-          <option value="Crypto">Crypto</option>
-          <option value="Cash">Cash</option>
-          <option value="Other">Other</option>
-        </select>
-        <select id="acc-currency">
-          <option value="LKR">LKR</option>
-          <option value="USD">USD</option>
-        </select>
-      </div>
-      <input id="acc-last4" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="Last 4 digits (optional, e.g. 4821)" />
-      <input id="acc-balance" type="number" step="0.01" placeholder="Balance" />
-      <label class="btn secondary" for="acc-photo-input" style="display:block;text-align:center;margin-bottom:8px;">Upload Custom Bank Logo</label>
-      <input id="acc-photo-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, b64 => { tempAccPhoto = b64; clearAccPhoto = false; })" />
-      <button id="acc-remove-photo-btn" type="button" class="btn danger hidden" style="margin-bottom:10px;" onclick="removeAccPhoto()">Remove Custom Bank Logo</button>
-      <button class="btn" onclick="saveAccount()">Save Account</button>
-    </div>
-  </div>
-
-  <!-- Account Details Sheet -->
-  <div id="acc-detail-sheet" class="sheet-backdrop fullscreen hidden" onclick="backdropClose(event,'acc-detail-sheet')">
-    <div class="sheet" id="acc-detail-body"></div>
-  </div>
-
-  <!-- Transaction Details Sheet -->
-  <div id="tx-detail-sheet" class="sheet-backdrop top hidden" onclick="backdropClose(event,'tx-detail-sheet')">
-    <div class="sheet">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-        <div class="row">
-          <button class="icon-btn" title="Back" onclick="closeSheet('tx-detail-sheet')">←</button>
-          <h3 style="margin:0;">Transaction Details</h3>
-        </div>
-        <button class="icon-btn" onclick="closeSheet('tx-detail-sheet')">✕</button>
-      </div>
-      <div id="tx-detail-body" class="detail-box"></div>
-      <div class="grid-2" style="margin-top:8px;">
-        <button id="tx-detail-edit-btn" class="btn secondary">Edit</button>
-        <button id="tx-detail-delete-btn" class="btn danger">Delete</button>
+        <input id="tx-category" placeholder="Enter transaction name (e.g. Fuel, Salary, Bills)" value="" />
+        <input id="tx-date" type="date" />
+        <button class="btn" onclick="saveTransaction()">Save Transaction</button>
       </div>
     </div>
-  </div>
-
-  <!-- New Transaction Sheet -->
-  <div id="tx-sheet" class="sheet-backdrop top hidden" onclick="backdropClose(event,'tx-sheet')">
-    <div class="sheet">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-        <div class="row">
-          <button class="icon-btn" title="Back" onclick="closeSheet('tx-sheet')">←</button>
-          <h3 id="tx-form-title" style="margin:0;">New Transaction</h3>
-        </div>
-        <button class="icon-btn" onclick="closeSheet('tx-sheet')">✕</button>
-      </div>
-      <div class="seg-group">
-        <button class="seg-btn active" data-txtype="expense" onclick="setTxType('expense')">Expense</button>
-        <button class="seg-btn" data-txtype="income" onclick="setTxType('income')">Income</button>
-        <button class="seg-btn" data-txtype="transfer" onclick="setTxType('transfer')">Transfer</button>
-      </div>
-      <div class="grid-2">
-        <input id="tx-amount" type="number" step="0.01" placeholder="0.00" oninput="updateTxPreview()" />
-        <select id="tx-currency" onchange="updateTxPreview()">
-          <option value="LKR">LKR</option>
-          <option value="USD">USD</option>
-        </select>
-      </div>
-      <div id="tx-conv-preview" class="muted" style="margin-bottom:10px;"></div>
-      <label class="muted">From Account</label>
-      <select id="tx-account"></select>
-      <div id="tx-to-wrap" class="hidden">
-        <label class="muted">To Account</label>
-        <select id="tx-to-account"></select>
-      </div>
-      <div id="tx-source-wrap" class="hidden">
-        <label class="muted">Source of Fund</label>
-        <input id="tx-source" placeholder="Source of fund (e.g. Salary, Client, Dividend, Bonus)" />
-      </div>
-      <div class="label-up" style="margin-bottom:6px;">ICON</div>
-      <div id="tx-icon-grid" class="icon-grid" style="grid-template-columns: repeat(3, 1fr);"></div>
-      <input id="tx-category" placeholder="Enter transaction name (e.g. Fuel, Salary, Bills)" value="" />
-      <input id="tx-date" type="date" />
-      <button class="btn" onclick="saveTransaction()">Save Transaction</button>
-    </div>
-  </div>
-
-  <script>
+    <script>
     const STORAGE_KEY = 'wallet_pwa_v4_state';
     const DEFAULT_RATES = { USD: 300 };
     const ICON_SET = {
@@ -1734,21 +1770,39 @@
       const rows = ['id,date,type,category,amount,currency', ...state.transactions.map(t => `${t.id},${t.date},${t.type},"${t.category}",${t.amount},${t.currency}`)];
       downloadFile('transactions.csv', rows.join('\n'), 'text/csv');
     }
+    function triggerMyFilesCSVRestore() {
+      const inp = document.getElementById('csv-myfiles-input');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
+    function setBackupStatus(msg) {
+      const el = document.getElementById('backup-status');
+      if (el) el.textContent = msg || '';
+    }
     function importBackupFile(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const text = String(reader.result || '');
-        if (file.name.endsWith('.json') || text.trim().startsWith('{')) {
+        const text = String(reader.result || '').replace(/^\uFEFF/, '');
+        const lowerName = (file.name || '').toLowerCase();
+        if (lowerName.endsWith('.json') || text.trim().startsWith('{')) {
           try {
             const data = JSON.parse(text);
             state = { ...defaultState(), ...data, rates: { ...DEFAULT_RATES, ...(data.rates || {}) } };
             saveState();
             applyTheme();
             render();
-          } catch {}
+            setBackupStatus(`JSON backup restored from ${file.name}.`);
+            alert('JSON backup restored.');
+          } catch {
+            setBackupStatus('Invalid JSON backup file.');
+            alert('Invalid JSON backup file.');
+          }
         } else {
+          const firstNonEmpty = text.split(/\r?\n/).map(l => l.trim()).find(Boolean) || '';
+          const delim = firstNonEmpty.includes(';') && !firstNonEmpty.includes(',') ? ';' : (firstNonEmpty.includes('\t') && !firstNonEmpty.includes(',') ? '\t' : ',');
           const parseCSVLine = (line) => {
             const out = [];
             let cur = '', inQ = false;
@@ -1757,7 +1811,7 @@
               if (ch === '"') {
                 if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
                 else inQ = !inQ;
-              } else if (ch === ',' && !inQ) {
+              } else if (ch === delim && !inQ) {
                 out.push(cur.trim()); cur = '';
               } else cur += ch;
             }
@@ -1765,26 +1819,41 @@
             return out;
           };
           const rawLines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-          if (!rawLines.length) return;
+          if (!rawLines.length) {
+            setBackupStatus('CSV file is empty.');
+            return;
+          }
           const header = parseCSVLine(rawLines[0]).map(h => h.toLowerCase());
           const hasHeader = header.includes('date') || header.includes('amount') || header.includes('type');
           const dataLines = hasHeader ? rawLines.slice(1) : rawLines;
           let imported = 0;
           dataLines.forEach(line => {
             const cols = parseCSVLine(line);
-            let date, type, category, amount, currency;
-            if (cols.length >= 6 && (hasHeader ? header[0] === 'id' : true)) {
-              date = cols[1]; type = cols[2]; category = cols[3]; amount = parseFloat(cols[4]); currency = cols[5];
+            let date, type, category, amountRaw, currency, accountName;
+            if (hasHeader) {
+              const idx = (k) => header.indexOf(k);
+              date = idx('date') >= 0 ? cols[idx('date')] : '';
+              type = idx('type') >= 0 ? cols[idx('type')] : '';
+              category = idx('category') >= 0 ? cols[idx('category')] : (idx('title') >= 0 ? cols[idx('title')] : '');
+              amountRaw = idx('amount') >= 0 ? cols[idx('amount')] : '';
+              currency = idx('currency') >= 0 ? cols[idx('currency')] : 'LKR';
+              accountName = idx('account') >= 0 ? cols[idx('account')] : '';
+            } else if (cols.length >= 6) {
+              date = cols[1]; type = cols[2]; category = cols[3]; amountRaw = cols[4]; currency = cols[5];
             } else if (cols.length >= 5) {
-              date = cols[0]; type = cols[1]; category = cols[2]; amount = parseFloat(cols[3]); currency = cols[4];
+              date = cols[0]; type = cols[1]; category = cols[2]; amountRaw = cols[3]; currency = cols[4];
             } else return;
+            const amount = parseFloat(String(amountRaw || '').replace(/[^0-9.-]/g, ''));
             if (!isNaN(amount) && amount > 0) {
               const normType = (type || '').toLowerCase();
+              const matchedAcc = accountName
+                ? state.accounts.find(a => a.name.toLowerCase().includes(accountName.toLowerCase()))
+                : null;
               state.transactions.unshift({
                 id: 'imp_' + Date.now() + '_' + imported,
                 date: date || todayISO(),
                 type: normType === 'income' ? 'income' : (normType === 'transfer' ? 'transfer' : 'expense'),
-                accountId: state.accounts[0]?.id || 'a1',
+                accountId: (matchedAcc && matchedAcc.id) || state.accounts[0]?.id || 'a1',
                 category: category || 'Imported',
                 amount,
                 currency: ['LKR', 'USD'].includes((currency || '').toUpperCase()) ? currency.toUpperCase() : 'LKR'
@@ -1794,8 +1863,10 @@
           });
           saveState();
           render();
+          setBackupStatus(`Restored ${imported} transaction${imported === 1 ? '' : 's'} from ${file.name}.`);
           alert(`CSV backup restored: ${imported} transaction${imported === 1 ? '' : 's'} added.`);
         }
+        e.target.value = '';
       };
       reader.readAsText(file);
     }
@@ -2078,8 +2149,7 @@
     window.addEventListener('pageshow', scrollAppToTop);
     window.addEventListener('load', () => setTimeout(scrollAppToTop, 0));
   </script>
-
-  <script>
+    <script>
     (function initOneUIDragSheets() {
       document.querySelectorAll('.sheet-backdrop .sheet').forEach(sheet => {
         if (sheet.querySelector('.sheet-handle')) return;
@@ -2131,5 +2201,5 @@
       });
     })();
   </script>
-</body>
+  </body>
 </html>
