@@ -38,6 +38,21 @@
       --danger-soft: rgba(220, 38, 38, 0.12);
       --nav-bg: rgba(255, 255, 255, 0.9);
     }
+    [data-theme="samsung"] {
+      --bg: #000000;
+      --surface: #121215;
+      --surface-2: #1c1c21;
+      --surface-3: #282830;
+      --border: rgba(130, 177, 255, 0.18);
+      --border-strong: rgba(130, 177, 255, 0.36);
+      --text: #f3f6ff;
+      --muted: #9aa6c2;
+      --accent: #82b1ff;
+      --accent-ink: #071124;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --nav-bg: rgba(18, 18, 21, 0.94);
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
@@ -157,6 +172,7 @@
     .muted { color: var(--muted); font-size: 13px; }
     .label-up { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
     .big-num { font-size: 30px; font-weight: 700; margin: 4px 0 0; letter-spacing: -0.02em; }
+    .account-card .big-num { font-size: 22px; }
     .bar-track {
       height: 8px;
       border-radius: 999px;
@@ -550,6 +566,7 @@
       position: fixed;
       right: 20px;
       bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translateZ(0);
       width: 56px;
       height: 56px;
       border-radius: 999px;
@@ -601,7 +618,7 @@
     </div>
     <main class="app">
       <header class="topbar">
-        <h1 class="title">wallet</h1>
+        <h1 id="app-title" class="title">wallet</h1>
         <div class="row">
           <button id="hdr-add-btn" class="icon-btn hidden" title="Add Account" onclick="openAccountForm()">
             <svg class="svg-icon" viewBox="0 0 24 24">
@@ -623,13 +640,13 @@
       </header>
       <!-- HOME TAB -->
       <section id="tab-home">
-        <div class="sid-card" onclick="openSidDetailsSheet()">
+        <div class="sid-card" onclick="requestSamsungIdWithPin(openSidDetailsSheet)">
           <img id="sid-bg-img" class="bg-photo hidden" alt="" />
           <div class="sid-overlay">
           </div>
           <div class="sid-content row" style="justify-content:space-between;">
             <span class="label-up" style="color:var(--text);">SAMSUNG ID</span>
-            <button type="button" class="pill-btn" onclick="event.stopPropagation(); openSheet('sid-sheet');">Edit</button>
+            <button type="button" class="pill-btn" onclick="event.stopPropagation(); requestSamsungIdWithPin(() => openSheet('sid-sheet'));">Edit</button>
           </div>
           <div class="sid-content">
             <div id="sid-name" style="font-size:22px;font-weight:700;">Sanjula Dissanayake</div>
@@ -637,7 +654,6 @@
           </div>
           <div class="sid-content row" style="justify-content:space-between;">
             <span class="muted">WALLET PASS</span>
-            <span class="label-up" style="color:var(--text);">ONE UI PASS</span>
           </div>
         </div>
         <div class="card" onclick="openSheet('sub-sheet')" style="cursor:pointer;">
@@ -742,6 +758,13 @@
             </div>
             <button class="pill active" onclick="toggleTheme()">Switch</button>
           </div>
+          <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+            <div>
+              <div style="font-weight:700;">Transactions Full Screen</div>
+              <div id="tx-fullscreen-label" class="muted">Full Screen</div>
+            </div>
+            <button id="tx-fullscreen-toggle" class="pill active" onclick="toggleTxFullscreen()">ON</button>
+          </div>
           <div class="label-up" style="margin-bottom:6px;">OFFLINE EXCHANGE RATES</div>
           <label class="muted">1 USD = ? LKR</label>
           <input id="rate-usd" type="number" step="0.01" />
@@ -782,12 +805,13 @@
         </svg>
         <span>Accounts</span>
       </button>
-      <button class="nav-btn" data-tab="insights" onclick="switchTab('insights')">
+      <button class="nav-btn" data-tab="more" onclick="openSheet('more-sheet')">
         <svg class="svg-sm" viewBox="0 0 24 24">
-          <path d="M12 3a9 9 0 1 0 9 9h-9z"/>
-          <path d="M15 3a9 9 0 0 1 6 6h-6z"/>
+          <circle cx="5" cy="12" r="1.8" fill="currentColor"/>
+          <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+          <circle cx="19" cy="12" r="1.8" fill="currentColor"/>
         </svg>
-        <span>Insights</span>
+        <span>More</span>
       </button>
       <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
         <svg class="svg-sm" viewBox="0 0 24 24">
@@ -797,6 +821,88 @@
         <span>Settings</span>
       </button>
     </nav>
+    <!-- More Sheet (Insights & Budgets) -->
+    <div id="more-sheet" class="sheet-backdrop fullscreen hidden" onclick="backdropClose(event,'more-sheet')">
+      <div class="sheet">
+        <div class="row" style="justify-content:space-between;margin-bottom:16px;">
+          <div class="row">
+            <button class="icon-btn" title="Back" onclick="closeSheet('more-sheet')">←</button>
+            <h3 style="margin:0;">More</h3>
+          </div>
+          <button class="icon-btn" onclick="closeSheet('more-sheet')">✕</button>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="closeSheet('more-sheet'); switchTab('insights');">
+          <div class="row" style="justify-content:space-between;">
+            <div>
+              <div style="font-weight:700;font-size:16px;">Insights</div>
+              <div class="muted">Top 8 custom categories & spending breakdown</div>
+            </div>
+            <span class="muted">›</span>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="closeSheet('more-sheet'); openBudgetsSheet();">
+          <div class="row" style="justify-content:space-between;">
+            <div>
+              <div style="font-weight:700;font-size:16px;">Budgets</div>
+              <div class="muted">Manage & add multiple budgets</div>
+            </div>
+            <span class="muted">›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Budgets Fullscreen Sheet -->
+    <div id="budgets-sheet" class="sheet-backdrop fullscreen hidden" onclick="backdropClose(event,'budgets-sheet')">
+      <div class="sheet">
+        <div class="row" style="justify-content:space-between;margin-bottom:14px;">
+          <div class="row">
+            <button class="icon-btn" title="Back" onclick="closeSheet('budgets-sheet')">←</button>
+            <h3 style="margin:0;">Budgets</h3>
+          </div>
+          <button class="icon-btn" onclick="closeSheet('budgets-sheet')">✕</button>
+        </div>
+        <div id="budgets-list" style="margin-bottom:84px;">
+        </div>
+        <button type="button" class="fab-btn" title="Add budget" onclick="openBudgetSheet()">
+          <svg class="svg-icon" style="width:24px;height:24px;" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <!-- Samsung ID 4-Digit PIN Sheet -->
+    <div id="sid-pin-sheet" class="sheet-backdrop fullscreen hidden" onclick="backdropClose(event,'sid-pin-sheet')">
+      <div class="sheet" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
+        <div class="label-up">SAMSUNG ID LOCK</div>
+        <h3 style="margin:0;">Enter 4-Digit PIN</h3>
+        <div id="sid-pin-dots" class="pin-dots">
+          <span class="pin-dot">
+          </span>
+          <span class="pin-dot">
+          </span>
+          <span class="pin-dot">
+          </span>
+          <span class="pin-dot">
+          </span>
+        </div>
+        <div id="sid-pin-error" class="danger-text" style="font-size:13px;min-height:18px;">
+        </div>
+        <div class="pin-pad">
+          <button type="button" class="pin-key" onclick="pressSidPinKey('1')">1</button>
+          <button type="button" class="pin-key" onclick="pressSidPinKey('2')">2</button>
+          <button type="button" class="pin-key" onclick="pressSidPinKey('3')">3</button>
+          <button type="button" class="pin-key" onclick="pressSidPinKey('4')">4</button>
+          <button type="button" class="pin-key" onclick="pressSidPinKey('5')">5</button>
+          <button type="button" class="pin-key" onclick="pressSidPinKey('6')">6</button>
+          <button type="button" class="pin-key" onclick="pressSidPinKey('7')">7</button>
+          <button type="button" class="pin-key" onclick="pressSidPinKey('8')">8</button>
+          <button type="button" class="pin-key" onclick="pressSidPinKey('9')">9</button>
+          <button type="button" class="pin-key ghost" onclick="closeSheet('sid-pin-sheet')">Cancel</button>
+          <button type="button" class="pin-key" onclick="pressSidPinKey('0')">0</button>
+          <button type="button" class="pin-key ghost" onclick="sidPinEntry=sidPinEntry.slice(0,-1);renderSidPinDots();">⌫</button>
+        </div>
+      </div>
+    </div>
     <!-- Samsung ID Details Sheet -->
     <div id="sid-detail-sheet" class="sheet-backdrop fullscreen hidden" onclick="backdropClose(event,'sid-detail-sheet')">
       <div class="sheet">
@@ -815,7 +921,7 @@
       </div>
     </div>
     <!-- Samsung ID Sheet -->
-    <div id="sid-sheet" class="sheet-backdrop hidden" onclick="backdropClose(event,'sid-sheet')">
+    <div id="sid-sheet" class="sheet-backdrop fullscreen hidden" onclick="backdropClose(event,'sid-sheet')">
       <div class="sheet">
         <div class="row" style="justify-content:space-between;margin-bottom:12px;">
           <div class="row">
@@ -845,7 +951,7 @@
       </div>
     </div>
     <!-- Subscriptions Sheet -->
-    <div id="sub-sheet" class="sheet-backdrop hidden" onclick="backdropClose(event,'sub-sheet')">
+    <div id="sub-sheet" class="sheet-backdrop fullscreen hidden" onclick="backdropClose(event,'sub-sheet')">
       <div class="sheet">
         <div class="row" style="justify-content:space-between;margin-bottom:12px;">
           <div class="row">
@@ -856,6 +962,11 @@
         </div>
         <div id="sub-list" style="margin-bottom:14px;">
         </div>
+        <button type="button" class="fab-btn" title="Add subscription" onclick="focusNewSubscription()">
+          <svg class="svg-icon" style="width:24px;height:24px;" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
         <div class="label-up" style="margin-bottom:6px;">ADD SUBSCRIPTION</div>
         <input id="sub-name" list="sub-presets" placeholder="Service (Spotify, YouTube, YT Music, Gemini, ChatGPT, Dialog TV, Airtel)" />
         <datalist id="sub-presets">
@@ -897,6 +1008,7 @@
           </div>
           <button class="icon-btn" onclick="closeSheet('budget-sheet')">✕</button>
         </div>
+        <input id="budget-name-input" placeholder="Budget name (e.g. Monthly, Food, Fuel)" />
         <input id="budget-limit-input" type="number" step="100" placeholder="Monthly limit in LKR" />
         <button class="btn" onclick="saveBudgetLimit()">Save Budget</button>
       </div>
@@ -1015,7 +1127,32 @@
         <div class="label-up" style="margin-bottom:6px;">ICON</div>
         <div id="tx-icon-grid" class="icon-grid" style="grid-template-columns: repeat(3, 1fr);">
         </div>
-        <input id="tx-category" placeholder="Enter transaction name (e.g. Fuel, Salary, Bills)" value="" />
+        <label class="muted">Title</label>
+        <input id="tx-title" placeholder="Transaction title (e.g. Fuel, Salary, Bills)" value="" />
+        <label class="muted">Category</label>
+        <input id="tx-category" list="tx-category-presets" placeholder="Custom category (e.g. Food, Travel, Bills)" value="" />
+        <datalist id="tx-category-presets">
+          <option value="Food">
+          </option>
+          <option value="Travel">
+          </option>
+          <option value="Bills">
+          </option>
+          <option value="Shopping">
+          </option>
+          <option value="Health">
+          </option>
+          <option value="Subscriptions">
+          </option>
+          <option value="Salary">
+          </option>
+          <option value="Investments">
+          </option>
+        </datalist>
+        <label class="btn secondary" for="tx-receipt-input" style="display:block;text-align:center;margin-bottom:8px;">Upload Receipt Photo</label>
+        <input id="tx-receipt-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, b64 => { tempTxReceipt = b64; updateReceiptPreview(); })" />
+        <div id="tx-receipt-preview" class="muted" style="margin-bottom:10px;">
+        </div>
         <input id="tx-date" type="date" />
         <button class="btn" onclick="saveTransaction()">Save Transaction</button>
       </div>
@@ -1041,6 +1178,84 @@
       dialog: '<svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M8 21h8"/></svg>',
       airtel: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3c5 0 9 4 9 9 0 4.5-3 7.5-7 8.5M12 7c2.8 0 5 2.2 5 5"/></svg>'
     };
+
+
+    let tempTxReceipt = '';
+    let sidPinEntry = '';
+    let pendingSidAction = null;
+    if (state.txFullscreen === undefined) state.txFullscreen = true;
+    if (!Array.isArray(state.budgets) || !state.budgets.length) {
+      state.budgets = [{ id: 'b1', name: 'Monthly Budget', limitLKR: state.budgetLimitLKR || 1000 }];
+    }
+    if (!state.samsungId.pin) state.samsungId.pin = '1234';
+
+    function syncStatusBarColor() {
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (!meta) return;
+      meta.setAttribute('content', state.theme === 'light' ? '#ffffff' : '#000000');
+    }
+    function toggleTxFullscreen() {
+      state.txFullscreen = !state.txFullscreen;
+      saveState();
+      render();
+    }
+    function focusNewSubscription() {
+      const inp = document.getElementById('sub-name');
+      if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }
+    }
+    function updateReceiptPreview() {
+      const el = document.getElementById('tx-receipt-preview');
+      if (!el) return;
+      el.innerHTML = tempTxReceipt ? `<img src="${tempTxReceipt}" alt="Receipt" style="width:100%;max-height:160px;object-fit:cover;border-radius:12px;border:1px solid var(--border);" />` : '';
+    }
+    function renderSidPinDots() {
+      document.querySelectorAll('#sid-pin-dots .pin-dot').forEach((d, i) => d.classList.toggle('filled', i < sidPinEntry.length));
+    }
+    function pressSidPinKey(digit) {
+      if (sidPinEntry.length >= 4) return;
+      sidPinEntry += digit;
+      renderSidPinDots();
+      if (sidPinEntry.length === 4) {
+        if (sidPinEntry === (state.samsungId.pin || '1234')) {
+          closeSheet('sid-pin-sheet');
+          sidPinEntry = '';
+          renderSidPinDots();
+          document.getElementById('sid-pin-error').textContent = '';
+          if (typeof pendingSidAction === 'function') pendingSidAction();
+        } else {
+          document.getElementById('sid-pin-error').textContent = 'Incorrect PIN';
+          setTimeout(() => { sidPinEntry = ''; renderSidPinDots(); }, 220);
+        }
+      }
+    }
+    function requestSamsungIdWithPin(actionFn) {
+      pendingSidAction = actionFn;
+      sidPinEntry = '';
+      renderSidPinDots();
+      document.getElementById('sid-pin-error').textContent = '';
+      openSheet('sid-pin-sheet');
+    }
+    function openBudgetsSheet() {
+      renderBudgetsList();
+      openSheet('budgets-sheet');
+    }
+    function renderBudgetsList() {
+      const el = document.getElementById('budgets-list');
+      if (!el) return;
+      const spentLKR = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + toLKR(t.amount, t.currency), 0);
+      el.innerHTML = state.budgets.map(b => {
+        const pct = Math.min(100, (spentLKR / Math.max(1, b.limitLKR)) * 100);
+        return `
+          <div class="card">
+            <div class="row" style="justify-content:space-between;">
+              <strong>${b.name || 'Budget'}</strong>
+              <span class="muted">${formatMoney(fromLKR(b.limitLKR, state.currency))}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
 
     let tempSidPhoto = '';
     let clearSidPhoto = false;
@@ -1221,6 +1436,8 @@
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         document.querySelector(`.nav-btn[data-tab="${t}"]`).classList.toggle('active', t === tab);
       });
+      const appTitle = document.getElementById('app-title');
+      if (appTitle) appTitle.classList.toggle('hidden', tab !== 'home');
       const addBtn = document.getElementById('hdr-add-btn');
       if (addBtn) addBtn.classList.toggle('hidden', tab !== 'accounts');
       if (pushHist) {
@@ -1250,14 +1467,16 @@
     }
 
     function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      state.theme = state.theme === 'dark' ? 'samsung' : (state.theme === 'samsung' ? 'light' : 'dark');
       saveState();
       applyTheme();
       render();
     }
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', state.theme);
-      document.getElementById('theme-label').textContent = state.theme === 'dark' ? 'True Black Dark Mode' : 'Light Mode';
+      syncStatusBarColor();
+      const lbl = document.getElementById('theme-label');
+      if (lbl) lbl.textContent = state.theme === 'dark' ? 'True Black Dark Mode' : (state.theme === 'samsung' ? 'Samsung Pass Dark Mode' : 'Light Mode');
     }
 
     function renderSidExtraEditor() {
@@ -1380,9 +1599,15 @@
       openSheet('budget-sheet');
     }
     function saveBudgetLimit() {
+      const name = (document.getElementById('budget-name-input')?.value || '').trim() || 'Budget';
       const v = parseFloat(document.getElementById('budget-limit-input').value);
-      if (v > 0) { state.budgetLimitLKR = v; saveState(); }
+      if (v > 0) {
+        state.budgetLimitLKR = v;
+        state.budgets.push({ id: 'b' + Date.now(), name, limitLKR: v });
+        saveState();
+      }
       closeSheet('budget-sheet');
+      renderBudgetsList();
       render();
     }
 
@@ -1598,6 +1823,7 @@
       }
       renderIconGrid();
       updateTxPreview();
+      document.getElementById('tx-sheet').classList.toggle('fullscreen', !!state.txFullscreen);
       openSheet('tx-sheet');
     }
 
@@ -2102,7 +2328,7 @@
         byCat[t.category] = (byCat[t.category] || 0) + toLKR(t.amount, t.currency);
       });
       const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-      const top4 = entries.slice(0, 4);
+      const top4 = entries.slice(0, 8);
       document.getElementById('home-top-spenders').innerHTML = top4.length ? top4.map(([k, v]) => `
         <div class="tile" onclick="switchTab('insights')">
           <div>${getCategorySvg(k)}</div>
@@ -2130,6 +2356,10 @@
         .filter(t => !q || t.category.toLowerCase().includes(q) || t.type.toLowerCase().includes(q) || (t.sourceOfFund || '').toLowerCase().includes(q));
       document.getElementById('tx-list').innerHTML = renderGroupedTxHistory(txFiltered, true);
 
+      const txFsBtn = document.getElementById('tx-fullscreen-toggle');
+      const txFsLbl = document.getElementById('tx-fullscreen-label');
+      if (txFsBtn) { txFsBtn.textContent = state.txFullscreen ? 'ON' : 'OFF'; txFsBtn.classList.toggle('active', !!state.txFullscreen); }
+      if (txFsLbl) txFsLbl.textContent = state.txFullscreen ? 'Full Screen' : 'Mini Screen';
       document.getElementById('rate-usd').value = state.rates.USD;
       document.getElementById('settings-pin').value = state.pin;
     }
